@@ -10,25 +10,25 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 
-import com.google.android.gms.ads.AdError;
-import com.google.android.gms.ads.AdRequest;
-import com.google.android.gms.ads.FullScreenContentCallback;
-import com.google.android.gms.ads.LoadAdError;
-import com.google.android.gms.ads.OnUserEarnedRewardListener;
-import com.google.android.gms.ads.rewarded.RewardItem;
-import com.google.android.gms.ads.rewarded.RewardedAd;
-import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback;
 import com.alxad.sdk.demo.AdConfig;
 import com.alxad.sdk.demo.BaseActivity;
 import com.alxad.sdk.demo.R;
+import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback;
+import com.google.android.libraries.ads.mobile.sdk.common.AdRequest;
+import com.google.android.libraries.ads.mobile.sdk.common.FullScreenContentError;
+import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError;
+import com.google.android.libraries.ads.mobile.sdk.rewarded.OnUserEarnedRewardListener;
+import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardItem;
+import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAd;
+import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAdEventCallback;
 
 public class AdmobRewardVideoActivity extends BaseActivity implements View.OnClickListener {
     private static final String TAG = "AdmobRewardVideoActivity";
-    private RewardedAd mRewardedAd;
     private TextView mTvClearLog;
     private TextView mTvShowLog;
     private TextView mTvShow;
     private long startTime;
+    private RewardedAd mAd;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -65,88 +65,107 @@ public class AdmobRewardVideoActivity extends BaseActivity implements View.OnCli
     }
 
     private void bnShow() {
-        if (mRewardedAd == null) {
+        if (mAd == null) {
             Toast.makeText(this, getString(R.string.show_ad_no_load), Toast.LENGTH_SHORT).show();
             return;
         }
 
-        mRewardedAd.setFullScreenContentCallback(new FullScreenContentCallback() {
-            @Override
-            public void onAdFailedToShowFullScreenContent(@NonNull AdError adError) {
-                Log.d(TAG, "onAdFailedToShowFullScreenContent: errorCode=" + adError.getCode() + ";errorMsg=" + adError.getMessage());
-                showLogMessage("onAdFailedToShowFullScreenContent: errorCode=" + adError.getCode() + ";errorMsg=" + adError.getMessage());
-            }
+        mAd.setAdEventCallback(mAdEventCallback);
 
-            @Override
-            public void onAdShowedFullScreenContent() {
-                Log.d(TAG, "onAdShowedFullScreenContent: Rewarded ad opened");
-                showLogMessage("onAdShowedFullScreenContent");
-            }
-
-            @Override
-            public void onAdDismissedFullScreenContent() {
-                Log.d(TAG, "onAdDismissedFullScreenContent: Rewarded ad closed");
-                showLogMessage("onAdDismissedFullScreenContent");
-            }
-
-            @Override
-            public void onAdImpression() {
-                Log.d(TAG, "onAdImpression");
-                showLogMessage("onAdImpression");
-            }
-
-            @Override
-            public void onAdClicked() {
-                Log.d(TAG, "onAdClicked");
-                showLogMessage("onAdClicked");
-            }
-        });
-
-        mRewardedAd.show(this, new OnUserEarnedRewardListener() {
+        mAd.show(this, new OnUserEarnedRewardListener() {
 
             @Override
             public void onUserEarnedReward(@NonNull RewardItem rewardItem) {
-                Log.d(TAG, "onUserEarnedReward:" + rewardItem.getType());
-                showLogMessage("onUserEarnedReward");
+                String msg = "onUserEarnedReward:  amount=" + rewardItem.getAmount() + "; type=" + rewardItem.getType();
+                Log.d(TAG, msg);
+                UIMessageAppend(mTvShowLog, msg);
             }
 
         });
     }
 
     public void bnLoad() {
-        showLogMessage(getString(R.string.loading));
+        UIMessageAppend(mTvShowLog, getString(R.string.loading));
         startTime = System.currentTimeMillis();
 
-        RewardedAd.load(this, AdConfig.ADMOB_REWARD_ID, new AdRequest.Builder().build(), new RewardedAdLoadCallback() {
+        String adId = getAdId();
+        AdRequest adRequest = new AdRequest.Builder(adId).build();
+        RewardedAd.load(adRequest, new AdLoadCallback<RewardedAd>() {
             @Override
-            public void onAdLoaded(@NonNull RewardedAd rewardedAd) {
-                Log.d(TAG, "onAdLoaded:" + getCurrentThreadName());
-                showLogMessage("onAdLoaded");
-                showLogMessage(getString(R.string.format_load_success, (System.currentTimeMillis() - startTime) / 1000));
-                mTvShow.setEnabled(true);
+            public void onAdLoaded(@NonNull RewardedAd ad) {
+                String msg = "onAdLoaded";
+                Log.d(TAG, msg);
+                runOnUiThread(() -> {
+                    if (isFinishing()) {
+                        return;
+                    }
+                    UIMessageAppend(mTvShowLog, msg);
+                    UIMessageAppend(mTvShowLog, getString(R.string.format_load_success, (System.currentTimeMillis() - startTime) / 1000));
+                    mTvShow.setEnabled(true);
 
-                mRewardedAd = rewardedAd;
+                    mAd = ad;
+                });
             }
 
             @Override
-            public void onAdFailedToLoad(@NonNull LoadAdError loadAdError) {
-                String msg = "errorCode=" + loadAdError.getCode() + ";errorMsg=" + loadAdError.getMessage();
+            public void onAdFailedToLoad(@NonNull LoadAdError error) {
+                String msg = "errorCode=" + error.getCode() + ";errorMsg=" + error.getMessage();
                 Log.d(TAG, "onAdFailedToLoad:" + msg);
-                showLogMessage("onAdFailedToLoad");
-                showLogMessage(getString(R.string.format_load_failed, msg));
+                runOnUiThread(() -> {
+                    if (isFinishing()) {
+                        return;
+                    }
+                    UIMessageAppend(mTvShowLog, "onAdFailedToLoad");
+                    UIMessageAppend(mTvShowLog, getString(R.string.format_load_failed, msg));
 
-                mTvShow.setEnabled(false);
+                    mTvShow.setEnabled(false);
+
+                    mAd = null;
+                });
             }
         });
     }
+
+    private final RewardedAdEventCallback mAdEventCallback = new RewardedAdEventCallback() {
+
+        @Override
+        public void onAdImpression() {
+            Log.d(TAG, "onAdImpression: current thread = " + Thread.currentThread().getName());
+            UIMessageAppend(mTvShowLog, "onAdImpression");
+        }
+
+        @Override
+        public void onAdClicked() {
+            Log.d(TAG, "onAdClicked: current thread =" + Thread.currentThread().getName());
+            UIMessageAppend(mTvShowLog, "onAdClicked");
+        }
+
+        @Override
+        public void onAdShowedFullScreenContent() {
+            Log.d(TAG, "onAdShowedFullScreenContent: current thread =" + Thread.currentThread().getName());
+            UIMessageAppend(mTvShowLog, "onAdShowedFullScreenContent");
+        }
+
+        @Override
+        public void onAdDismissedFullScreenContent() {
+            Log.d(TAG, "onAdDismissedFullScreenContent: current thread =" + Thread.currentThread().getName());
+            UIMessageAppend(mTvShowLog, "onAdDismissedFullScreenContent");
+        }
+
+        @Override
+        public void onAdFailedToShowFullScreenContent(@NonNull FullScreenContentError error) {
+            String msg = "onAdFailedToShowFullScreenContent: errorCode=" + error.getCode() + ";errorMsg=" + error.getMessage();
+            Log.d(TAG, msg);
+            UIMessageAppend(mTvShowLog, msg);
+        }
+    };
 
     private void clearLog() {
         mTvShowLog.setText("");
     }
 
-    private void showLogMessage(String msg) {
-        mTvShowLog.append(msg);
-        mTvShowLog.append("\r\n");
+    private String getAdId() {
+        return AdConfig.ADMOB_REWARD_ID;
     }
 
 }

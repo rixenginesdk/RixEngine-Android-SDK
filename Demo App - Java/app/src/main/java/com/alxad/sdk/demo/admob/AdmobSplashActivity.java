@@ -12,19 +12,21 @@ import androidx.annotation.NonNull;
 import com.alxad.sdk.demo.AdConfig;
 import com.alxad.sdk.demo.BaseActivity;
 import com.alxad.sdk.demo.R;
-import com.google.android.gms.ads.AdError;
-import com.google.android.gms.ads.AdRequest;
-import com.google.android.gms.ads.FullScreenContentCallback;
-import com.google.android.gms.ads.LoadAdError;
-import com.google.android.gms.ads.appopen.AppOpenAd;
+import com.google.android.libraries.ads.mobile.sdk.appopen.AppOpenAd;
+import com.google.android.libraries.ads.mobile.sdk.appopen.AppOpenAdEventCallback;
+import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback;
+import com.google.android.libraries.ads.mobile.sdk.common.AdRequest;
+import com.google.android.libraries.ads.mobile.sdk.common.FullScreenContentError;
+import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError;
 
 public class AdmobSplashActivity extends BaseActivity implements View.OnClickListener {
     private final String TAG = "AdmobSplashActivity";
-    private AppOpenAd mAd;
+
     private TextView mTvClearLog;
     private TextView mTvShowLog;
     private TextView mTvShow;
     private long startTime;
+    private AppOpenAd mAd;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -60,37 +62,47 @@ public class AdmobSplashActivity extends BaseActivity implements View.OnClickLis
     }
 
     private void bnLoad() {
-        showLogMessage(getString(R.string.loading));
+        UIMessageAppend(mTvShowLog, getString(R.string.loading));
         startTime = System.currentTimeMillis();
         mTvShow.setEnabled(false);
 
-        AdRequest adRequest = new AdRequest.Builder()
+        String adId = getAdId();
+        AdRequest adRequest = new AdRequest.Builder(adId)
                 .build();
-        AppOpenAd.load(this, AdConfig.ADMOB_SPLASH_ID, adRequest,
-                new AppOpenAd.AppOpenAdLoadCallback() {
-                    @Override
-                    public void onAdLoaded(@NonNull AppOpenAd appOpenAd) {
-                        // The mInterstitialAd reference will be null until
-                        // an ad is loaded.
-                        Log.d(TAG, "onAdLoaded");
-                        showLogMessage("onAdLoaded");
-                        showLogMessage(getString(R.string.format_load_success, (System.currentTimeMillis() - startTime) / 1000));
-                        mTvShow.setEnabled(true);
-
-                        mAd = appOpenAd;
+        AppOpenAd.load(adRequest, new AdLoadCallback<AppOpenAd>() {
+            @Override
+            public void onAdLoaded(@NonNull AppOpenAd ad) {
+                String msg = "onAdLoaded";
+                Log.d(TAG, msg);
+                runOnUiThread(() -> {
+                    if (isFinishing()) {
+                        return;
                     }
+                    UIMessageAppend(mTvShowLog, msg);
+                    UIMessageAppend(mTvShowLog, getString(R.string.format_load_success, (System.currentTimeMillis() - startTime) / 1000));
+                    mTvShow.setEnabled(true);
 
-                    @Override
-                    public void onAdFailedToLoad(@NonNull LoadAdError loadAdError) {
-                        String msg = "errorCode=" + loadAdError.getCode() + ";errorMsg=" + loadAdError.getMessage();
-                        Log.d(TAG, "onAdFailedToLoad:" + msg);
-                        showLogMessage("onAdFailedToLoad");
-                        showLogMessage(getString(R.string.format_load_failed, msg));
-
-                        mTvShow.setEnabled(false);
-                        mAd = null;
-                    }
+                    mAd = ad;
                 });
+            }
+
+            @Override
+            public void onAdFailedToLoad(@NonNull LoadAdError error) {
+                String msg = "errorCode=" + error.getCode() + ";errorMsg=" + error.getMessage();
+                Log.d(TAG, "onAdFailedToLoad:" + msg);
+                runOnUiThread(() -> {
+                    if (isFinishing()) {
+                        return;
+                    }
+                    UIMessageAppend(mTvShowLog, "onAdFailedToLoad");
+                    UIMessageAppend(mTvShowLog, getString(R.string.format_load_failed, msg));
+
+                    mTvShow.setEnabled(false);
+
+                    mAd = null;
+                });
+            }
+        });
     }
 
     private void bnShow() {
@@ -98,47 +110,52 @@ public class AdmobSplashActivity extends BaseActivity implements View.OnClickLis
             Toast.makeText(this, getString(R.string.show_ad_no_load), Toast.LENGTH_SHORT).show();
             return;
         }
-        mAd.setFullScreenContentCallback(new FullScreenContentCallback() {
-            @Override
-            public void onAdFailedToShowFullScreenContent(@NonNull AdError adError) {
-                Log.d(TAG, "onAdFailedToShowFullScreenContent: errorCode=" + adError.getCode() + ";errorMsg=" + adError.getMessage());
-                showLogMessage("onAdFailedToShowFullScreenContent: errorCode=" + adError.getCode() + ";errorMsg=" + adError.getMessage());
-            }
 
-            @Override
-            public void onAdShowedFullScreenContent() {
-                Log.d(TAG, "onAdShowedFullScreenContent");
-                showLogMessage("onAdShowedFullScreenContent");
-            }
+        mAd.setAdEventCallback(mAdEventCallback);
 
-            @Override
-            public void onAdDismissedFullScreenContent() {
-                Log.d(TAG, "onAdDismissedFullScreenContent");
-                showLogMessage("onAdDismissedFullScreenContent");
-            }
-
-            @Override
-            public void onAdImpression() {
-                Log.d(TAG, "onAdImpression");
-                showLogMessage("onAdImpression");
-            }
-
-            @Override
-            public void onAdClicked() {
-                Log.d(TAG, "onAdClicked");
-                showLogMessage("onAdClicked");
-            }
-        });
         mAd.show(this);
     }
+
+    private final AppOpenAdEventCallback mAdEventCallback = new AppOpenAdEventCallback() {
+
+        @Override
+        public void onAdImpression() {
+            Log.d(TAG, "onAdImpression");
+            UIMessageAppend(mTvShowLog, "onAdImpression");
+        }
+
+        @Override
+        public void onAdClicked() {
+            Log.d(TAG, "onAdClicked");
+            UIMessageAppend(mTvShowLog, "onAdClicked");
+        }
+
+        @Override
+        public void onAdShowedFullScreenContent() {
+            Log.d(TAG, "onAdShowedFullScreenContent");
+            UIMessageAppend(mTvShowLog, "onAdShowedFullScreenContent");
+        }
+
+        @Override
+        public void onAdDismissedFullScreenContent() {
+            Log.d(TAG, "onAdDismissedFullScreenContent");
+            UIMessageAppend(mTvShowLog, "onAdDismissedFullScreenContent");
+        }
+
+        @Override
+        public void onAdFailedToShowFullScreenContent(@NonNull FullScreenContentError error) {
+            String msg = "onAdFailedToShowFullScreenContent: errorCode=" + error.getCode() + ";errorMsg=" + error.getMessage();
+            Log.d(TAG, msg);
+            UIMessageAppend(mTvShowLog, msg);
+        }
+    };
 
     private void clearLog() {
         mTvShowLog.setText("");
     }
 
-    private void showLogMessage(String msg) {
-        mTvShowLog.append(msg);
-        mTvShowLog.append("\r\n");
+    private String getAdId() {
+        return AdConfig.ADMOB_SPLASH_ID;
     }
 
 }

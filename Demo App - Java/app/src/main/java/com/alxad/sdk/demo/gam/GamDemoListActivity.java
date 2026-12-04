@@ -5,12 +5,14 @@ import android.util.Log;
 
 import androidx.annotation.NonNull;
 
+import com.alxad.sdk.demo.AdConfig;
 import com.alxad.sdk.demo.BaseListViewActivity;
 import com.alxad.sdk.demo.R;
-import com.google.android.gms.ads.MobileAds;
-import com.google.android.gms.ads.initialization.AdapterStatus;
-import com.google.android.gms.ads.initialization.InitializationStatus;
-import com.google.android.gms.ads.initialization.OnInitializationCompleteListener;
+import com.google.android.libraries.ads.mobile.sdk.MobileAds;
+import com.google.android.libraries.ads.mobile.sdk.initialization.AdapterStatus;
+import com.google.android.libraries.ads.mobile.sdk.initialization.InitializationConfig;
+import com.google.android.libraries.ads.mobile.sdk.initialization.InitializationStatus;
+import com.google.android.libraries.ads.mobile.sdk.initialization.OnAdapterInitializationCompleteListener;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -55,17 +57,19 @@ public class GamDemoListActivity extends BaseListViewActivity {
         new Thread(new Runnable() {
             @Override
             public void run() {
-                MobileAds.initialize(getApplicationContext(), new OnInitializationCompleteListener() {
-                    @Override
-                    public void onInitializationComplete(@NonNull InitializationStatus status) {
-                        Map<String, AdapterStatus> map = status.getAdapterStatusMap();
-                        for (Map.Entry<String, AdapterStatus> entry : map.entrySet()) {
-                            AdapterStatus adapterStatus = entry.getValue();
-                            String desc = adapterStatus != null ? adapterStatus.getDescription() : "";
-                            Log.d(TAG, entry.getKey() + "=" + desc);
-                        }
-                    }
-                });
+                MobileAds.initialize(getApplicationContext(),
+                        new InitializationConfig.Builder(AdConfig.GAM_APP_ID).build(),
+                        new OnAdapterInitializationCompleteListener() {
+                            @Override
+                            public void onAdapterInitializationComplete(@NonNull InitializationStatus status) {
+                                Map<String, AdapterStatus> map = status.getAdapterStatusMap();
+                                for (Map.Entry<String, AdapterStatus> entry : map.entrySet()) {
+                                    AdapterStatus adapterStatus = entry.getValue();
+                                    String desc = adapterStatus != null ? adapterStatus.getDescription() : "";
+                                    Log.d(TAG, entry.getKey() + "=" + desc);
+                                }
+                            }
+                        });
             }
         }).start();
 

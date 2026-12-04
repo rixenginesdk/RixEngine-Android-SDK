@@ -9,23 +9,23 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 
-import com.google.android.gms.ads.AdError;
-import com.google.android.gms.ads.FullScreenContentCallback;
-import com.google.android.gms.ads.LoadAdError;
-import com.google.android.gms.ads.admanager.AdManagerAdRequest;
-import com.google.android.gms.ads.admanager.AdManagerInterstitialAd;
-import com.google.android.gms.ads.admanager.AdManagerInterstitialAdLoadCallback;
 import com.alxad.sdk.demo.AdConfig;
 import com.alxad.sdk.demo.BaseActivity;
 import com.alxad.sdk.demo.R;
+import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback;
+import com.google.android.libraries.ads.mobile.sdk.common.AdRequest;
+import com.google.android.libraries.ads.mobile.sdk.common.FullScreenContentError;
+import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError;
+import com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAd;
+import com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAdEventCallback;
 
 public class GamInterstitialActivity extends BaseActivity implements View.OnClickListener {
-    private final String TAG = "GamInterstitial";
-    private AdManagerInterstitialAd mAd;
+    private final String TAG = "GamInterstitialActivity";
     private TextView mTvClearLog;
     private TextView mTvShowLog;
     private TextView mTvShow;
     private long startTime;
+    private InterstitialAd mAd;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -61,37 +61,47 @@ public class GamInterstitialActivity extends BaseActivity implements View.OnClic
     }
 
     private void bnLoad() {
-        showLogMessage(getString(R.string.loading));
+        UIMessageAppend(mTvShowLog, getString(R.string.loading));
         startTime = System.currentTimeMillis();
         mTvShow.setEnabled(false);
 
-        AdManagerAdRequest adRequest = new AdManagerAdRequest.Builder()
+        String adId = getAdId();
+        AdRequest adRequest = new AdRequest.Builder(adId)
                 .build();
-        AdManagerInterstitialAd.load(this, AdConfig.GAM_INTERSTITIAL_ID, adRequest,
-                new AdManagerInterstitialAdLoadCallback() {
-                    @Override
-                    public void onAdLoaded(@NonNull AdManagerInterstitialAd interstitialAd) {
-                        // The mInterstitialAd reference will be null until
-                        // an ad is loaded.
-                        Log.d(TAG, "onAdLoaded");
-                        showLogMessage("onAdLoaded");
-                        showLogMessage(getString(R.string.format_load_success, (System.currentTimeMillis() - startTime) / 1000));
-
-                        mTvShow.setEnabled(true);
-                        mAd = interstitialAd;
+        InterstitialAd.load(adRequest, new AdLoadCallback<InterstitialAd>() {
+            @Override
+            public void onAdLoaded(@NonNull InterstitialAd ad) {
+                String msg = "onAdLoaded";
+                Log.d(TAG, msg);
+                runOnUiThread(() -> {
+                    if (isFinishing()) {
+                        return;
                     }
+                    UIMessageAppend(mTvShowLog, msg);
+                    UIMessageAppend(mTvShowLog, getString(R.string.format_load_success, (System.currentTimeMillis() - startTime) / 1000));
+                    mTvShow.setEnabled(true);
 
-                    @Override
-                    public void onAdFailedToLoad(@NonNull LoadAdError loadAdError) {
-                        String msg = "errorCode=" + loadAdError.getCode() + ";errorMsg=" + loadAdError.getMessage();
-                        Log.d(TAG, "onAdFailedToLoad:" + msg);
-                        showLogMessage("onAdFailedToLoad");
-                        showLogMessage(getString(R.string.format_load_failed, msg));
-
-                        mTvShow.setEnabled(false);
-                        mAd = null;
-                    }
+                    mAd = ad;
                 });
+            }
+
+            @Override
+            public void onAdFailedToLoad(@NonNull LoadAdError error) {
+                String msg = "errorCode=" + error.getCode() + ";errorMsg=" + error.getMessage();
+                Log.d(TAG, "onAdFailedToLoad:" + msg);
+                runOnUiThread(() -> {
+                    if (isFinishing()) {
+                        return;
+                    }
+                    UIMessageAppend(mTvShowLog, "onAdFailedToLoad");
+                    UIMessageAppend(mTvShowLog, getString(R.string.format_load_failed, msg));
+
+                    mTvShow.setEnabled(false);
+
+                    mAd = null;
+                });
+            }
+        });
     }
 
     private void bnShow() {
@@ -99,47 +109,52 @@ public class GamInterstitialActivity extends BaseActivity implements View.OnClic
             Toast.makeText(this, getString(R.string.show_ad_no_load), Toast.LENGTH_SHORT).show();
             return;
         }
-        mAd.setFullScreenContentCallback(new FullScreenContentCallback() {
-            @Override
-            public void onAdFailedToShowFullScreenContent(@NonNull AdError adError) {
-                Log.d(TAG, "onAdFailedToShowFullScreenContent: errorCode=" + adError.getCode() + ";errorMsg=" + adError.getMessage());
-                showLogMessage("onAdFailedToShowFullScreenContent: errorCode=" + adError.getCode() + ";errorMsg=" + adError.getMessage());
-            }
 
-            @Override
-            public void onAdShowedFullScreenContent() {
-                Log.d(TAG, "onAdShowedFullScreenContent");
-                showLogMessage("onAdShowedFullScreenContent");
-            }
+        mAd.setAdEventCallback(mAdEventCallback);
 
-            @Override
-            public void onAdDismissedFullScreenContent() {
-                Log.d(TAG, "onAdDismissedFullScreenContent");
-                showLogMessage("onAdDismissedFullScreenContent");
-            }
-
-            @Override
-            public void onAdImpression() {
-                Log.d(TAG, "onAdImpression");
-                showLogMessage("onAdImpression");
-            }
-
-            @Override
-            public void onAdClicked() {
-                Log.d(TAG, "onAdClicked");
-                showLogMessage("onAdClicked");
-            }
-        });
         mAd.show(this);
     }
+
+    private final InterstitialAdEventCallback mAdEventCallback = new InterstitialAdEventCallback() {
+
+        @Override
+        public void onAdImpression() {
+            Log.d(TAG, "onAdImpression");
+            UIMessageAppend(mTvShowLog, "onAdImpression");
+        }
+
+        @Override
+        public void onAdClicked() {
+            Log.d(TAG, "onAdClicked");
+            UIMessageAppend(mTvShowLog, "onAdClicked");
+        }
+
+        @Override
+        public void onAdShowedFullScreenContent() {
+            Log.d(TAG, "onAdShowedFullScreenContent");
+            UIMessageAppend(mTvShowLog, "onAdShowedFullScreenContent");
+        }
+
+        @Override
+        public void onAdDismissedFullScreenContent() {
+            Log.d(TAG, "onAdDismissedFullScreenContent");
+            UIMessageAppend(mTvShowLog, "onAdDismissedFullScreenContent");
+        }
+
+        @Override
+        public void onAdFailedToShowFullScreenContent(@NonNull FullScreenContentError error) {
+            String msg = "onAdFailedToShowFullScreenContent: errorCode=" + error.getCode() + ";errorMsg=" + error.getMessage();
+            Log.d(TAG, msg);
+            UIMessageAppend(mTvShowLog, msg);
+        }
+    };
 
     private void clearLog() {
         mTvShowLog.setText("");
     }
 
-    private void showLogMessage(String msg) {
-        mTvShowLog.append(msg);
-        mTvShowLog.append("\r\n");
+    private String getAdId() {
+        return AdConfig.GAM_INTERSTITIAL_ID;
     }
 
 }

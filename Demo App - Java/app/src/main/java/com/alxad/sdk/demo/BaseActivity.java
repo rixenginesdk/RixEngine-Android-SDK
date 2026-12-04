@@ -1,6 +1,8 @@
 package com.alxad.sdk.demo;
 
 import android.os.Bundle;
+import android.os.Looper;
+import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
@@ -33,6 +35,38 @@ public class BaseActivity extends AppCompatActivity {
 
     public String getCurrentThreadName() {
         return Thread.currentThread().getName();
+    }
+
+    public void UIMessageAppend(TextView textView, String msg) {
+        if (Looper.getMainLooper() == Looper.myLooper()) {
+            textView.append(msg);
+            textView.append("\r\n");
+        } else {
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                if (textView != null) {
+                    textView.append(msg);
+                    textView.append("\r\n");
+                }
+            });
+        }
+    }
+
+    public void UIMessageUpdate(TextView textView, String msg) {
+        if (Looper.getMainLooper() == Looper.myLooper()) {
+            textView.append(msg);
+        } else {
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                if (textView != null) {
+                    textView.setText(msg);
+                }
+            });
+        }
     }
 
 }

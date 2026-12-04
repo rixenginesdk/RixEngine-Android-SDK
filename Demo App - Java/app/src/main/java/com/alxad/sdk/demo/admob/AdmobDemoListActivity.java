@@ -5,10 +5,12 @@ import android.util.Log;
 
 import androidx.annotation.NonNull;
 
-import com.google.android.gms.ads.MobileAds;
-import com.google.android.gms.ads.initialization.AdapterStatus;
-import com.google.android.gms.ads.initialization.InitializationStatus;
-import com.google.android.gms.ads.initialization.OnInitializationCompleteListener;
+import com.alxad.sdk.demo.AdConfig;
+import com.google.android.libraries.ads.mobile.sdk.MobileAds;
+import com.google.android.libraries.ads.mobile.sdk.initialization.AdapterStatus;
+import com.google.android.libraries.ads.mobile.sdk.initialization.InitializationStatus;
+import com.google.android.libraries.ads.mobile.sdk.initialization.InitializationConfig;
+import com.google.android.libraries.ads.mobile.sdk.initialization.OnAdapterInitializationCompleteListener;
 import com.alxad.sdk.demo.BaseListViewActivity;
 import com.alxad.sdk.demo.R;
 
@@ -28,7 +30,7 @@ public class AdmobDemoListActivity extends BaseListViewActivity {
     }
 
     @Override
-    public List<BaseListViewActivity.AdapterData> initAdapterData() {
+    public List<AdapterData> initAdapterData() {
         List<AdapterData> list = new ArrayList<>();
 
         AdapterData bannerItem = new AdapterData(getString(R.string.banner_ad), AdmobBannerActivity.class);
@@ -54,9 +56,11 @@ public class AdmobDemoListActivity extends BaseListViewActivity {
         new Thread(new Runnable() {
             @Override
             public void run() {
-                MobileAds.initialize(getApplicationContext(), new OnInitializationCompleteListener() {
+                MobileAds.initialize(getApplicationContext(),
+                        new InitializationConfig.Builder(AdConfig.ADMOB_APP_ID).build(),
+                        new OnAdapterInitializationCompleteListener() {
                     @Override
-                    public void onInitializationComplete(@NonNull InitializationStatus status) {
+                    public void onAdapterInitializationComplete(@NonNull InitializationStatus status) {
                         Map<String, AdapterStatus> map = status.getAdapterStatusMap();
                         for (Map.Entry<String, AdapterStatus> entry : map.entrySet()) {
                             AdapterStatus adapterStatus = entry.getValue();

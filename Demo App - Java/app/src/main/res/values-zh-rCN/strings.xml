@@ -25,6 +25,7 @@
     <string name="load_success">广告加载成功</string>
     <string name="load_failed">广告加载失败</string>
     <string name="show_ad_no_load">请先加载广告</string>
+    <string name="show_ad_no_available">广告不可用</string>
     <string name="format_load_failed">加载失败: %s</string>
     <string name="format_load_success">广告加载成功--耗时%d秒</string>
 
@@ -44,6 +45,7 @@
     <string name="settings">设置</string>
     <string name="cache_cleared">缓存已清除</string>
     <string name="clear_cache_confirm">确定要清除所有本地缓存吗？</string>
+    <string name="qr_code">扫二维码</string>
 
 
 

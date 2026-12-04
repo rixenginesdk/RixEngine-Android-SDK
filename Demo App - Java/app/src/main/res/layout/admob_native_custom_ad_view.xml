@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.gms.ads.nativead.NativeAdView xmlns:android="http://schemas.android.com/apk/res/android"
+<!--   Mobile Ads SDK (Legacy)   -->
+<!--    <com.google.android.gms.ads.nativead.NativeAdView>  -->
+<com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/item_native_view"
     android:layout_width="match_parent"
@@ -25,7 +27,9 @@
         <!--            android:layout_below="@id/icon_source_layout"-->
         <!--            tools:background="@drawable/ad_begin_bg"/>-->
 
-        <com.google.android.gms.ads.nativead.MediaView
+        <!--   Mobile Ads SDK (Legacy)   -->
+        <!--    <com.google.android.gms.ads.nativead.MediaView  -->
+        <com.google.android.libraries.ads.mobile.sdk.nativead.MediaView
             android:id="@+id/iv_image"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -87,4 +91,4 @@
 
     </RelativeLayout>
 
-</com.google.android.gms.ads.nativead.NativeAdView>
+</com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdView>

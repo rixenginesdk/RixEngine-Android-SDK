@@ -26,7 +26,7 @@ public class TradPlusSplashActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_tradplus_splash);
+        setContentView(R.layout.activity_ad_splash);
         initView();
         loadAd();
     }
