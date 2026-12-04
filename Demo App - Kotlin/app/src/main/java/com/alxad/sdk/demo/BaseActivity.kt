@@ -1,6 +1,8 @@
 package com.alxad.sdk.demo
 
 import android.os.Bundle
+import android.os.Looper
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
 
@@ -30,6 +32,38 @@ open class BaseActivity : AppCompatActivity() {
 
     fun getCurrentThreadName():String{
         return Thread.currentThread().name
+    }
+
+    fun UIMessageAppend(textView: TextView?, msg: String?) {
+        if (Looper.getMainLooper() == Looper.myLooper()) {
+            textView!!.append(msg)
+            textView.append("\r\n")
+        } else {
+            runOnUiThread(Runnable runOnUiThread@{
+                if (isFinishing() || isDestroyed()) {
+                    return@runOnUiThread
+                }
+                if (textView != null) {
+                    textView.append(msg)
+                    textView.append("\r\n")
+                }
+            })
+        }
+    }
+
+    fun UIMessageUpdate(textView: TextView?, msg: String?) {
+        if (Looper.getMainLooper() == Looper.myLooper()) {
+            textView!!.append(msg)
+        } else {
+            runOnUiThread(Runnable runOnUiThread@{
+                if (isFinishing() || isDestroyed()) {
+                    return@runOnUiThread
+                }
+                if (textView != null) {
+                    textView.setText(msg)
+                }
+            })
+        }
     }
 
 }

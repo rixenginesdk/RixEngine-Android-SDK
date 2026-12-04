@@ -3,6 +3,7 @@ package com.alxad.sdk.demo.topon
 import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Bundle
+import android.text.method.ScrollingMovementMethod
 import android.util.Log
 import android.view.View
 import android.widget.TextView
@@ -10,18 +11,19 @@ import android.widget.Toast
 import com.alxad.sdk.demo.AdConfig
 import com.alxad.sdk.demo.BaseActivity
 import com.alxad.sdk.demo.R
-import com.secmtp.sdk.core.api.AdError
 import com.secmtp.sdk.core.api.ATAdInfo
 import com.secmtp.sdk.core.api.ATNetworkConfirmInfo
+import com.secmtp.sdk.core.api.AdError
 import com.secmtp.sdk.rewardvideo.api.ATRewardVideoAd
 import com.secmtp.sdk.rewardvideo.api.ATRewardVideoExListener
 
 class TopOnRewardVideoActivity : BaseActivity(), View.OnClickListener {
     override val TAG = "TopOnRewardVideoActivity"
-    private var mTvTip: TextView? = null
+    private var mTvClearLog: TextView? = null
+    private var mTvShowLog: TextView? = null
     private var mTvShow: TextView? = null
-    private var mVideoAD: ATRewardVideoAd? = null
     private var startTime: Long = 0
+    private var mAd: ATRewardVideoAd? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -31,28 +33,24 @@ class TopOnRewardVideoActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun initView() {
-        val tvLoad = findViewById<TextView>(R.id.tv_load)
-        mTvShow = findViewById(R.id.tv_show)
-        mTvTip = findViewById(R.id.tv_tip)
-        mTvShow?.isEnabled = false
-        tvLoad.setOnClickListener(this)
+        val tv_load = findViewById<TextView?>(R.id.tv_load)
+        mTvShow = findViewById<TextView?>(R.id.tv_show)
+        mTvClearLog = findViewById<View?>(R.id.tv_clear_log) as TextView
+        mTvShowLog = findViewById<View?>(R.id.tv_show_log) as TextView
+        mTvShow?.setEnabled(false)
+
+        mTvShowLog?.setMovementMethod(ScrollingMovementMethod.getInstance())
+        mTvClearLog?.setOnClickListener(this)
+        tv_load?.setOnClickListener(this)
         mTvShow?.setOnClickListener(this)
     }
 
     @SuppressLint("NonConstantResourceId")
     override fun onClick(v: View) {
-        if (v.id == R.id.tv_load) {
-            loadAd()
-        }else if (v.id == R.id.tv_show) {
-            if(mVideoAD == null) {
-                Toast.makeText(this, getString(R.string.show_ad_no_load), Toast.LENGTH_SHORT).show()
-                return
-            }
-            if (mVideoAD?.isAdReady == true) {
-                mVideoAD?.show(this)
-            }else{
-                Toast.makeText(this, "isAdReady()==false", Toast.LENGTH_SHORT).show()
-            }
+        when (v.id) {
+            R.id.tv_load -> loadAd()
+            R.id.tv_show -> showAd()
+            R.id.tv_clear_log -> clearLog()
         }
     }
 
@@ -60,13 +58,15 @@ class TopOnRewardVideoActivity : BaseActivity(), View.OnClickListener {
      * 加载广告
      */
     fun loadAd() {
-        mTvTip?.setText(R.string.loading)
+        UIMessageAppend(mTvShowLog, getString(R.string.loading))
         startTime = System.currentTimeMillis()
         mTvShow?.isEnabled = false
 
-        mVideoAD = ATRewardVideoAd(this, AdConfig.TOPON_VIDEO_AD_ID)
-        mVideoAD?.setAdListener(object : ATRewardVideoExListener {
+        mAd = ATRewardVideoAd(this, AdConfig.TOPON_VIDEO_AD_ID)
+        mAd?.setAdListener(object : ATRewardVideoExListener {
             override fun onRewardFailed(atAdInfo: ATAdInfo?) {
+                Log.d(TAG, "onRewardFailed:" + getCurrentThreadName())
+                UIMessageAppend(mTvShowLog, "onRewardFailed")
             }
 
             override fun onDeeplinkCallback(adInfo: ATAdInfo, isSuccess: Boolean) {
@@ -74,80 +74,87 @@ class TopOnRewardVideoActivity : BaseActivity(), View.OnClickListener {
                     TAG,
                     "onDeeplinkCallback:" + adInfo.toString() + "--status:" + isSuccess + ";" + getCurrentThreadName()
                 )
+                UIMessageAppend(mTvShowLog, "onDeeplinkCallback")
             }
 
             override fun onDownloadConfirm(
                 context: Context?,
                 ATAdInfo: ATAdInfo?,
-                ATNetworkConfirmInfo: ATNetworkConfirmInfo?
-            ) {
+                ATNetworkConfirmInfo: ATNetworkConfirmInfo?) {
+                Log.i(TAG,"onDownloadConfirm")
+                UIMessageAppend(mTvShowLog, "onDownloadConfirm")
             }
 
             override fun onRewardedVideoAdAgainPlayStart(atAdInfo: ATAdInfo?) {
+                Log.i(TAG, "onRewardedVideoAdAgainPlayStart:" + getCurrentThreadName())
+                UIMessageAppend(mTvShowLog, "onRewardedVideoAdAgainPlayStart")
             }
 
             override fun onRewardedVideoAdAgainPlayEnd(atAdInfo: ATAdInfo?) {
+                Log.i(TAG, "onRewardedVideoAdAgainPlayEnd:" + getCurrentThreadName())
+                UIMessageAppend(mTvShowLog, "onRewardedVideoAdAgainPlayEnd")
             }
 
             override fun onRewardedVideoAdAgainPlayFailed(adError: AdError?, atAdInfo: ATAdInfo?) {
+                val msg = "errorCode=" + adError!!.getCode() + ";errorMsg=" + adError.getDesc()
+                Log.d(TAG, "onRewardedVideoAdAgainPlayFailed:" + msg)
+                UIMessageAppend(mTvShowLog,"onRewardedVideoAdAgainPlayFailed:" + msg)
             }
 
             override fun onRewardedVideoAdAgainPlayClicked(atAdInfo: ATAdInfo?) {
+                Log.i(TAG, "onRewardedVideoAdAgainPlayClicked:" + getCurrentThreadName())
+                UIMessageAppend(mTvShowLog, "onRewardedVideoAdAgainPlayClicked")
             }
 
             override fun onAgainReward(atAdInfo: ATAdInfo?) {
+                Log.i(TAG, "onAgainReward:" + getCurrentThreadName())
+                UIMessageAppend(mTvShowLog, "onAgainReward")
             }
 
             override fun onAgainRewardFailed(atAdInfo: ATAdInfo?) {
+                Log.i(TAG, "onAgainRewardFailed:" + getCurrentThreadName())
+                UIMessageAppend(mTvShowLog, "onAgainRewardFailed")
             }
 
             override fun onRewardedVideoAdLoaded() {
                 Log.i(TAG, "onRewardedVideoAdLoaded:" + getCurrentThreadName())
-                Toast.makeText(
-                    baseContext,
-                    getString(R.string.load_success),
-                    Toast.LENGTH_SHORT
-                ).show()
-                mTvTip?.text = getString(
-                    R.string.format_load_success,
-                    (System.currentTimeMillis() - startTime) / 1000
-                )
+                UIMessageAppend(mTvShowLog, "onRewardedVideoAdLoaded")
+                UIMessageAppend(mTvShowLog, getString(R.string.format_load_success, (System.currentTimeMillis() - startTime) / 1000))
+
                 mTvShow?.setEnabled(true)
             }
 
-            override fun onRewardedVideoAdFailed(errorCode: AdError) {
-                Log.i(
-                    TAG,
-                    "onRewardedVideoAdFailed:" + errorCode.getCode() + " " + errorCode.getDesc() + ";" + getCurrentThreadName()
-                )
-                Toast.makeText(
-                    baseContext,
-                    getString(R.string.load_failed),
-                    Toast.LENGTH_SHORT
-                ).show()
-                mTvTip?.setText(R.string.load_failed)
+            override fun onRewardedVideoAdFailed(error: AdError) {
+                val msg = "errorCode=" + error.getCode() + ";errorMsg=" + error.getDesc()
+                Log.d(TAG, "onRewardedVideoAdFailed:" + msg)
+                UIMessageAppend(mTvShowLog, "onRewardedVideoAdFailed")
+                UIMessageAppend(mTvShowLog, getString(R.string.format_load_failed, msg))
+
                 mTvShow?.setEnabled(false)
             }
 
             override fun onRewardedVideoAdPlayStart(entity: ATAdInfo?) {
                 Log.i(TAG, "onRewardedVideoAdPlayStart:" + getCurrentThreadName())
+                UIMessageAppend(mTvShowLog, "onRewardedVideoAdPlayStart")
             }
 
             override fun onRewardedVideoAdPlayEnd(entity: ATAdInfo?) {
                 Log.i(TAG, "onRewardedVideoAdPlayEnd:" + getCurrentThreadName())
+                UIMessageAppend(mTvShowLog, "onRewardedVideoAdPlayEnd")
             }
 
-            override fun onRewardedVideoAdPlayFailed(errorCode: AdError?, entity: ATAdInfo?) {
-                Log.i(
-                    TAG,
-                    "onRewardedVideoAdPlayFailed:" + getCurrentThreadName()
-                )
+            override fun onRewardedVideoAdPlayFailed(error: AdError?, entity: ATAdInfo?) {
+                val msg = "errorCode=" + error?.getCode() + ";errorMsg=" + error?.getDesc()
+                Log.d(TAG, "onRewardedVideoAdPlayFailed:" + msg)
+                UIMessageAppend(mTvShowLog, "onRewardedVideoAdPlayFailed")
+                UIMessageAppend(mTvShowLog, getString(R.string.format_load_failed, msg))
             }
 
             override fun onRewardedVideoAdClosed(entity: ATAdInfo?) {
                 Log.i(TAG, "onRewardedVideoAdClosed:" + getCurrentThreadName())
+                UIMessageAppend(mTvShowLog, "onRewardedVideoAdClosed")
+
                 mTvShow?.setEnabled(false)
-                mTvTip?.setText("")
             }
 
             override fun onRewardedVideoAdPlayClicked(entity: ATAdInfo?) {
@@ -155,13 +162,31 @@ class TopOnRewardVideoActivity : BaseActivity(), View.OnClickListener {
                     TAG,
                     "onRewardedVideoAdPlayClicked:" + getCurrentThreadName()
                 )
+                UIMessageAppend(mTvShowLog, "onRewardedVideoAdPlayClicked")
             }
 
             override fun onReward(entity: ATAdInfo?) {
                 Log.i(TAG, "onReward: " + getCurrentThreadName())
+                UIMessageAppend(mTvShowLog, "onReward")
             }
         })
-        mVideoAD?.load()
+        mAd?.load()
+    }
+
+    private fun showAd() {
+        if (mAd == null) {
+            Toast.makeText(this, getString(R.string.show_ad_no_load), Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (mAd?.isAdReady == true) {
+            mAd?.show(this)
+        } else {
+            Toast.makeText(this, "isAdReady()==false", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun clearLog() {
+        mTvShowLog?.text = ""
     }
 
 }

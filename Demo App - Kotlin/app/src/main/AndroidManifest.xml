@@ -11,6 +11,7 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.CAMERA" />
 
     <application
         android:name="com.alxad.sdk.demo.MainApp"
@@ -22,7 +23,6 @@
         android:supportsRtl="true"
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="true"
-        android:debuggable="true"
         android:enableOnBackInvokedCallback="true"
         tools:ignore="HardcodedDebugMode"
         tools:replace="android:networkSecurityConfig,android:allowBackup,android:icon">
@@ -96,21 +96,20 @@
         <activity android:name="com.alxad.sdk.demo.admob.AdmobSplashActivity"
             android:label="Admob Ad: splash"/>
 
-
-        <!-- GAM平台 demo案例 -->
-        <activity
-            android:name="com.alxad.sdk.demo.gam.GamDemoListActivity"
-            android:label="Gam Ad" />
-        <activity android:name="com.alxad.sdk.demo.gam.GamBannerActivity"
-            android:label="Gam Ad: banner"/>
-        <activity android:name="com.alxad.sdk.demo.gam.GamRewardVideoActivity"
-            android:label="Gam Ad: reward video"/>
-        <activity android:name="com.alxad.sdk.demo.gam.GamInterstitialActivity"
-            android:label="Gam Ad: interstitial"/>
-        <activity android:name="com.alxad.sdk.demo.gam.GamNativeActivity"
-            android:label="Gam Ad: native"/>
-        <activity android:name="com.alxad.sdk.demo.gam.GamSplashActivity"
-            android:label="Gam Ad: splash"/>
+            <!-- GAM平台 demo案例 -->
+            <activity
+                android:name="com.alxad.sdk.demo.gam.GamDemoListActivity"
+                android:label="Gam Ad" />
+            <activity android:name="com.alxad.sdk.demo.gam.GamBannerActivity"
+                android:label="Gam Ad: banner"/>
+            <activity android:name="com.alxad.sdk.demo.gam.GamRewardVideoActivity"
+                android:label="Gam Ad: reward video"/>
+            <activity android:name="com.alxad.sdk.demo.gam.GamInterstitialActivity"
+                android:label="Gam Ad: interstitial"/>
+            <activity android:name="com.alxad.sdk.demo.gam.GamNativeActivity"
+                android:label="Gam Ad: native"/>
+            <activity android:name="com.alxad.sdk.demo.gam.GamSplashActivity"
+                android:label="Gam Ad: splash"/>
 
 
         <!-- TradPlus平台 demo案例 -->

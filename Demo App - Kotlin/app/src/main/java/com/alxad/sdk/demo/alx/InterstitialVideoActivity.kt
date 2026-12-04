@@ -2,6 +2,7 @@ package com.alxad.sdk.demo.alx
 
 import android.annotation.SuppressLint
 import android.os.Bundle
+import android.text.method.ScrollingMovementMethod
 import android.util.Log
 import android.view.View
 import android.widget.TextView
@@ -18,7 +19,9 @@ class InterstitialVideoActivity : BaseActivity(), View.OnClickListener {
 
     override val TAG = "AlxInterstitialVideoActivity"
 
-    private var mTvTip: TextView? = null
+    private var mAdInfo: TextView? = null
+    private var mTvClearLog: TextView? = null
+    private var mTvShowLog: TextView? = null
     private var mTvShow: TextView? = null
     private var mInterstitialAD: AlxInterstitialAD? = null
     private var startTime: Long = 0
@@ -31,12 +34,20 @@ class InterstitialVideoActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun initView() {
-        val tvLoader = findViewById<TextView>(R.id.tv_load)
-        mTvShow = findViewById(R.id.tv_show)
-        mTvTip = findViewById(R.id.tv_tip)
-        mTvShow?.isEnabled = false
-        tvLoader.setOnClickListener(this)
+        val tv_load = findViewById<TextView?>(R.id.tv_load)
+        mTvShow = findViewById<TextView?>(R.id.tv_show)
+        mAdInfo = findViewById<View?>(R.id.ad_info) as TextView
+        mTvClearLog = findViewById<View?>(R.id.tv_clear_log) as TextView
+        mTvShowLog = findViewById<View?>(R.id.tv_show_log) as TextView
+        mTvShow?.setEnabled(false)
+
+        mTvShowLog?.setMovementMethod(ScrollingMovementMethod.getInstance())
+        mTvClearLog?.setOnClickListener(this)
+        tv_load?.setOnClickListener(this)
         mTvShow?.setOnClickListener(this)
+
+        mAdInfo?.setVisibility(View.VISIBLE)
+        setAdInfo(AdConfig.ALX_INTERSTITIAL_VIDEO_AD_ID)
     }
 
     @SuppressLint("NonConstantResourceId")
@@ -44,6 +55,7 @@ class InterstitialVideoActivity : BaseActivity(), View.OnClickListener {
         when (v.id) {
             R.id.tv_load -> loadAd()
             R.id.tv_show -> showAd()
+            R.id.tv_clear_log -> clearLog()
         }
     }
 
@@ -51,7 +63,7 @@ class InterstitialVideoActivity : BaseActivity(), View.OnClickListener {
      * load Ad
      */
     fun loadAd() {
-        mTvTip?.setText(R.string.loading)
+        showLogMessage(getString(R.string.loading))
         startTime = System.currentTimeMillis()
 
         mInterstitialAD = AlxInterstitialAD()
@@ -66,44 +78,52 @@ class InterstitialVideoActivity : BaseActivity(), View.OnClickListener {
                 override fun onInterstitialAdLoaded() {
                     Log.i(TAG, "onInterstitialAdLoaded")
                     mTvShow?.isEnabled = true
-                    mTvTip?.let {
-                        val msg = getString(
+                    showLogMessage("onInterstitialAdLoaded")
+                    showLogMessage(
+                        getString(
                             R.string.format_load_success,
                             (System.currentTimeMillis() - startTime) / 1000
                         ) + "｜ ecpm:" + mInterstitialAD?.price
-                        it.text = msg
-                    }
+                    )
                 }
 
                 override fun onInterstitialAdLoadFail(errorCode: Int, errorMsg: String) {
                     Log.i(TAG, "onInterstitialAdLoadFail:  $errorCode $errorMsg")
                     mTvShow?.isEnabled = false
                     val msg = "errorCode=$errorCode;errorMsg=$errorMsg"
-                    mTvTip?.text = getString(R.string.format_load_failed, msg)
+                    showLogMessage("onInterstitialAdLoadFail")
+                    showLogMessage(getString(R.string.format_load_failed, msg))
                 }
 
                 override fun onInterstitialAdClicked() {
                     Log.i(TAG, "onInterstitialAdClicked")
+                    showLogMessage("onInterstitialAdClicked")
                 }
 
                 override fun onInterstitialAdShow() {
                     Log.i(TAG, "onInterstitialAdShow")
+                    showLogMessage("onInterstitialAdShow")
                 }
 
                 override fun onInterstitialAdClose() {
                     Log.i(TAG, "onInterstitialAdClose")
+                    showLogMessage("onInterstitialAdClose")
                 }
 
                 override fun onInterstitialAdVideoStart() {
                     Log.i(TAG, "onInterstitialAdVideoStart")
+                    showLogMessage("onInterstitialAdVideoStart")
                 }
 
                 override fun onInterstitialAdVideoEnd() {
                     Log.i(TAG, "onInterstitialAdVideoEnd: ")
+                    showLogMessage("onInterstitialAdVideoEnd")
                 }
 
                 override fun onInterstitialAdVideoError(errorCode: Int, errorMsg: String) {
-                    Log.i(TAG, "onInterstitialAdVideoError:  $errorCode,$errorMsg")
+                    val msg = "onInterstitialAdVideoError:  $errorCode,$errorMsg"
+                    Log.i(TAG, msg)
+                    showLogMessage(msg)
                 }
             })
     }
@@ -114,5 +134,28 @@ class InterstitialVideoActivity : BaseActivity(), View.OnClickListener {
             return
         }
         mInterstitialAD?.show(this)
+    }
+
+    private fun clearLog() {
+        mTvShowLog?.text = ""
+    }
+
+    private fun showLogMessage(msg: String?) {
+        msg?.also {
+            mTvShowLog?.append(msg)
+            mTvShowLog?.append("\r\n")
+        }
+    }
+
+    private fun setAdInfo(unitId: String?) {
+        unitId?.also {
+            mAdInfo?.setText(
+                getString(
+                    R.string.format_ad_unitid,
+                    getString(R.string.banner_ad),
+                    unitId
+                )
+            )
+        }
     }
 }

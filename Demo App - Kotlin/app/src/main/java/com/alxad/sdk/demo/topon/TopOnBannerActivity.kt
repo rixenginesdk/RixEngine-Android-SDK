@@ -1,26 +1,28 @@
 package com.alxad.sdk.demo.topon
 
+import android.annotation.SuppressLint
 import android.os.Bundle
+import android.text.method.ScrollingMovementMethod
 import android.util.Log
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.TextView
-import android.widget.Toast
 import com.alxad.sdk.demo.AdConfig
 import com.alxad.sdk.demo.BaseActivity
 import com.alxad.sdk.demo.R
 import com.secmtp.sdk.banner.api.ATBannerListener
 import com.secmtp.sdk.banner.api.ATBannerView
-import com.secmtp.sdk.core.api.AdError
 import com.secmtp.sdk.core.api.ATAdInfo
+import com.secmtp.sdk.core.api.AdError
 
 class TopOnBannerActivity : BaseActivity(), View.OnClickListener {
     override val TAG = "TopOnBannerActivity"
 
     private var mAdContainerView: FrameLayout? = null
     private var mBnLoad: View? = null
-    private var mTvTip: TextView? = null
+    private var mTvClearLog: TextView? = null
+    private var mTvShowLog: TextView? = null
     private var bannerView: ATBannerView? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -31,20 +33,26 @@ class TopOnBannerActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun initView() {
-        mAdContainerView = findViewById<View>(R.id.ad_container) as FrameLayout
-        mTvTip = findViewById<View>(R.id.tv_tip) as TextView
-        mBnLoad = findViewById(R.id.bn_load)
+        mAdContainerView = findViewById<View?>(R.id.ad_container) as FrameLayout
+        mTvClearLog = findViewById<View?>(R.id.tv_clear_log) as TextView
+        mTvShowLog = findViewById<View?>(R.id.tv_show_log) as TextView
+        mBnLoad = findViewById<View?>(R.id.bn_load)
+
+        mTvShowLog?.setMovementMethod(ScrollingMovementMethod.getInstance())
+        mTvClearLog?.setOnClickListener(this)
         mBnLoad?.setOnClickListener(this)
     }
 
+    @SuppressLint("NonConstantResourceId")
     override fun onClick(v: View) {
-        if (v.id == R.id.bn_load) {
-            loadAd()
+        when (v.id) {
+            R.id.bn_load -> loadAd()
+            R.id.tv_clear_log -> clearLog()
         }
     }
 
     private fun loadAd() {
-        mTvTip?.setText(R.string.loading)
+        showLogMessage(getString(R.string.loading))
         mBnLoad?.setEnabled(false)
 
         if (bannerView != null) {
@@ -57,7 +65,8 @@ class TopOnBannerActivity : BaseActivity(), View.OnClickListener {
             override fun onBannerLoaded() {
                 Log.d(TAG, "onBannerLoaded")
                 mBnLoad?.setEnabled(true)
-                mTvTip?.setText(R.string.load_success)
+                showLogMessage("onBannerLoaded");
+                showLogMessage(getString(R.string.load_success));
                 showAd()
             }
 
@@ -65,35 +74,34 @@ class TopOnBannerActivity : BaseActivity(), View.OnClickListener {
                 mBnLoad?.setEnabled(true)
                 val msg = adError.getCode() + ":" + adError.getDesc()
                 Log.d(TAG, "onBannerFailed:" + msg)
-                mTvTip?.text = getString(R.string.format_load_failed, msg)
-                Toast.makeText(
-                    baseContext,
-                    getString(R.string.load_failed),
-                    Toast.LENGTH_SHORT
-                ).show()
+                showLogMessage("onBannerFailed")
+                showLogMessage(getString(R.string.format_load_failed, msg))
             }
 
             override fun onBannerClicked(atAdInfo: ATAdInfo?) {
                 Log.d(TAG, "onBannerClicked")
+                showLogMessage("onBannerClicked")
             }
 
             override fun onBannerShow(atAdInfo: ATAdInfo?) {
                 Log.d(TAG, "onBannerShow")
+                showLogMessage("onBannerShow")
             }
 
             override fun onBannerClose(atAdInfo: ATAdInfo?) {
                 Log.d(TAG, "onBannerClose")
+                showLogMessage("onBannerClose")
             }
 
             override fun onBannerAutoRefreshed(atAdInfo: ATAdInfo?) {
                 Log.d(TAG, "onBannerAutoRefreshed")
+                showLogMessage("onBannerAutoRefreshed")
             }
 
             override fun onBannerAutoRefreshFail(adError: AdError) {
-                Log.d(
-                    TAG,
-                    "onBannerAutoRefreshFail:" + adError.getCode() + "," + adError.getDesc()
-                )
+                val msg = "errorCode=" + adError.getCode() + ";errorMsg=" + adError.getDesc()
+                Log.d(TAG, "onBannerAutoRefreshFail:$msg")
+                showLogMessage("onBannerAutoRefreshFail:$msg")
             }
         })
         bannerView?.loadAd()
@@ -115,5 +123,16 @@ class TopOnBannerActivity : BaseActivity(), View.OnClickListener {
     override fun onDestroy() {
         super.onDestroy()
         bannerView?.destroy()
+    }
+
+    private fun clearLog() {
+        mTvShowLog?.text = ""
+    }
+
+    private fun showLogMessage(msg: String?) {
+        msg?.also {
+            mTvShowLog?.append(msg)
+            mTvShowLog?.append("\r\n")
+        }
     }
 }

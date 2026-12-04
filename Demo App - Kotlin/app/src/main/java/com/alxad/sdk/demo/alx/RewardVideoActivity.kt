@@ -2,6 +2,7 @@ package com.alxad.sdk.demo.alx
 
 import android.annotation.SuppressLint
 import android.os.Bundle
+import android.text.method.ScrollingMovementMethod
 import android.util.Log
 import android.view.View
 import android.widget.TextView
@@ -18,7 +19,9 @@ class RewardVideoActivity : BaseActivity(), View.OnClickListener {
 
     override val TAG = "AlxRewardVideoActivity"
 
-    private var mTvTip: TextView? = null
+    private var mAdInfo: TextView? = null
+    private var mTvClearLog: TextView? = null
+    private var mTvShowLog: TextView? = null
     private var mTvShow: TextView? = null
     private var mVideoAD: AlxRewardVideoAD? = null
     private var startTime: Long = 0
@@ -31,12 +34,20 @@ class RewardVideoActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun initView() {
-        val tvLoad: TextView = findViewById(R.id.tv_load)
-        mTvShow = findViewById(R.id.tv_show)
-        mTvTip = findViewById(R.id.tv_tip)
-        mTvShow?.isEnabled = false
-        tvLoad.setOnClickListener(this)
-        mTvShow?.setOnClickListener(this)
+        val tv_video_load = findViewById<TextView?>(R.id.tv_load)
+        mTvShow = findViewById<TextView?>(R.id.tv_show)
+        mAdInfo = findViewById<View?>(R.id.ad_info) as TextView
+        mTvClearLog = findViewById<View?>(R.id.tv_clear_log) as TextView
+        mTvShowLog = findViewById<View?>(R.id.tv_show_log) as TextView
+        mTvShow!!.setEnabled(false)
+
+        mTvShowLog!!.setMovementMethod(ScrollingMovementMethod.getInstance())
+        mTvClearLog!!.setOnClickListener(this)
+        tv_video_load.setOnClickListener(this)
+        mTvShow!!.setOnClickListener(this)
+
+        mAdInfo!!.setVisibility(View.VISIBLE)
+        setAdInfo(AdConfig.ALX_REWARD_VIDEO_AD_ID)
     }
 
     @SuppressLint("NonConstantResourceId")
@@ -44,6 +55,7 @@ class RewardVideoActivity : BaseActivity(), View.OnClickListener {
         when (v.id) {
             R.id.tv_load -> loadAd()
             R.id.tv_show -> showAd()
+            R.id.tv_clear_log -> clearLog()
         }
     }
 
@@ -51,7 +63,7 @@ class RewardVideoActivity : BaseActivity(), View.OnClickListener {
      * load Ad
      */
     fun loadAd() {
-        mTvTip?.setText(R.string.loading)
+        showLogMessage(getString(R.string.loading))
         startTime = System.currentTimeMillis()
 
         val userExtras: MutableMap<String, String> = HashMap()
@@ -66,13 +78,8 @@ class RewardVideoActivity : BaseActivity(), View.OnClickListener {
                 override fun onRewardedVideoAdLoaded(var1: AlxRewardVideoAD) {
                     Log.i(TAG, "onRewardedVideoAdLoaded")
                     mTvShow?.isEnabled = true
-                    mTvTip?.let {
-                        val msg = getString(
-                            R.string.format_load_success,
-                            (System.currentTimeMillis() - startTime) / 1000
-                        ) + "｜ ecpm:" + mVideoAD?.price
-                        it.text = msg
-                    }
+                    showLogMessage("onRewardedVideoAdLoaded");
+                    showLogMessage(getString(R.string.format_load_success, (System.currentTimeMillis() - startTime) / 1000) + "｜ ecpm:" + mVideoAD?.price)
                 }
 
                 override fun onRewardedVideoAdFailed(
@@ -83,15 +90,18 @@ class RewardVideoActivity : BaseActivity(), View.OnClickListener {
                     Log.i(TAG, "onRewardedVideoAdFailed：$errCode; $errMsg")
                     mTvShow?.isEnabled = false
                     val msg = "errorCode=$errCode;errorMsg=$errMsg"
-                    mTvTip?.text = getString(R.string.format_load_failed, msg)
+                    showLogMessage("onRewardedVideoAdFailed")
+                    showLogMessage(getString(R.string.format_load_failed, msg))
                 }
 
                 override fun onRewardedVideoAdPlayStart(var1: AlxRewardVideoAD) {
                     Log.i(TAG, "onRewardedVideoAdPlayStart")
+                    showLogMessage("onRewardedVideoAdPlayStart")
                 }
 
                 override fun onRewardedVideoAdPlayEnd(var1: AlxRewardVideoAD) {
                     Log.i(TAG, "onRewardedVideoAdPlayEnd")
+                    showLogMessage("onRewardedVideoAdPlayEnd")
                 }
 
                 override fun onRewardedVideoAdPlayFailed(
@@ -100,18 +110,22 @@ class RewardVideoActivity : BaseActivity(), View.OnClickListener {
                     errMsg: String
                 ) {
                     Log.i(TAG, "onRewardedVideoAdPlayFailed:$errCode;$errMsg")
+                    showLogMessage("onRewardedVideoAdPlayFailed:$errCode;$errMsg")
                 }
 
                 override fun onRewardedVideoAdClosed(var1: AlxRewardVideoAD) {
                     Log.i(TAG, "onRewardedVideoAdClosed")
+                    showLogMessage("onRewardedVideoAdClosed")
                 }
 
                 override fun onRewardedVideoAdPlayClicked(var1: AlxRewardVideoAD) {
                     Log.i(TAG, "onRewardedVideoAdPlayClicked")
+                    showLogMessage("onRewardedVideoAdPlayClicked")
                 }
 
                 override fun onReward(var1: AlxRewardVideoAD) {
                     Log.i(TAG, "onReward")
+                    showLogMessage("onReward")
                 }
 
                 override fun onRewardVideoCache(isSuccess: Boolean) {
@@ -119,6 +133,7 @@ class RewardVideoActivity : BaseActivity(), View.OnClickListener {
                         TAG,
                         "onRewardVideoCache:" + isSuccess + ";" + Thread.currentThread().name
                     )
+                    showLogMessage("onRewardVideoCache:$isSuccess")
                 }
             })
     }
@@ -129,5 +144,28 @@ class RewardVideoActivity : BaseActivity(), View.OnClickListener {
             return
         }
         mVideoAD?.showVideo(this)
+    }
+
+    private fun clearLog() {
+        mTvShowLog?.text = ""
+    }
+
+    private fun showLogMessage(msg: String?) {
+        msg?.also {
+            mTvShowLog?.append(msg)
+            mTvShowLog?.append("\r\n")
+        }
+    }
+
+    private fun setAdInfo(unitId: String?) {
+        unitId?.also {
+            mAdInfo?.setText(
+                getString(
+                    R.string.format_ad_unitid,
+                    getString(R.string.banner_ad),
+                    unitId
+                )
+            )
+        }
     }
 }

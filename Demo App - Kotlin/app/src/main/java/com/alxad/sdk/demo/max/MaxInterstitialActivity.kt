@@ -1,6 +1,8 @@
 package com.alxad.sdk.demo.max
 
+import android.annotation.SuppressLint
 import android.os.Bundle
+import android.text.method.ScrollingMovementMethod
 import android.util.Log
 import android.view.View
 import android.widget.TextView
@@ -16,7 +18,9 @@ import com.applovin.mediation.ads.MaxInterstitialAd
 class MaxInterstitialActivity : BaseActivity(), View.OnClickListener {
 
     override val TAG = "MaxInterstitialActivity"
-    private var mTvTip: TextView? = null
+
+    private var mTvClearLog: TextView? = null
+    private var mTvShowLog: TextView? = null
     private var mTvShow: TextView? = null
     private var startTime: Long = 0
     private var mAdObject: MaxInterstitialAd? = null
@@ -29,27 +33,32 @@ class MaxInterstitialActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun initView() {
-        val tvLoad = findViewById<TextView>(R.id.tv_load)
-        mTvShow = findViewById(R.id.tv_show)
-        mTvTip = findViewById(R.id.tv_tip)
-        mTvShow?.isEnabled = false
-        tvLoad.setOnClickListener(this)
+        val tv_load = findViewById<TextView?>(R.id.tv_load)
+        mTvShow = findViewById<TextView?>(R.id.tv_show)
+        mTvClearLog = findViewById<View?>(R.id.tv_clear_log) as TextView
+        mTvShowLog = findViewById<View?>(R.id.tv_show_log) as TextView
+        mTvShow?.setEnabled(false)
+
+        mTvShowLog?.setMovementMethod(ScrollingMovementMethod.getInstance())
+        mTvClearLog?.setOnClickListener(this)
+        tv_load?.setOnClickListener(this)
         mTvShow?.setOnClickListener(this)
     }
 
+    @SuppressLint("NonConstantResourceId")
     override fun onClick(v: View) {
-        val id = v.id
-        if (id == R.id.tv_load) {
-            bnLoad()
-        } else if (id == R.id.tv_show) {
-            bnShow()
+        when (v.id) {
+            R.id.tv_load -> bnLoad()
+            R.id.tv_show -> bnShow()
+            R.id.tv_clear_log -> clearLog()
         }
     }
 
     private fun bnLoad() {
-        mTvTip?.setText(R.string.loading)
+        UIMessageAppend(mTvShowLog, getString(R.string.loading))
         startTime = System.currentTimeMillis()
         mTvShow?.isEnabled = false
+
         mAdObject = MaxInterstitialAd(AdConfig.MAX_INTERSTITIAL_AD, this)
         mAdObject?.setListener(mMaxAdListener)
         mAdObject?.loadAd()
@@ -77,33 +86,44 @@ class MaxInterstitialActivity : BaseActivity(), View.OnClickListener {
             val revenue = ad.revenue * 1000
             val message = " NetworkName:" + ad.networkName + "; ecpm:" + revenue
             Log.d(TAG, "onAdLoaded | $message")
-            mTvTip?.text = getString(R.string.load_success) + message
+            UIMessageAppend(mTvShowLog, "onAdLoaded")
+            UIMessageAppend(mTvShowLog, getString(R.string.load_success) + message)
             mTvShow?.setEnabled(true)
         }
 
         override fun onAdLoadFailed(adUnitId: String, error: MaxError) {
-            Log.d(TAG,"onAdLoadFailed:" + error.code + " " + error.message)
-            Toast.makeText(baseContext, getString(R.string.load_failed), Toast.LENGTH_SHORT)
-                .show()
-            mTvTip?.text = getString(R.string.format_load_failed, error.message)
+            val msg = "errorCode=" + error.code + ";errorMsg=" + error.message
+            Log.d(TAG, "onAdLoadFailed:" + msg)
+            UIMessageAppend(mTvShowLog,"onAdLoadFailed")
+            UIMessageAppend(mTvShowLog,getString(R.string.format_load_failed, msg))
+
             mTvShow?.setEnabled(false)
         }
 
         override fun onAdDisplayed(ad: MaxAd) {
             Log.d(TAG, "onAdDisplayed")
+            UIMessageAppend(mTvShowLog, "onAdDisplayed")
         }
 
         override fun onAdHidden(ad: MaxAd) {
             Log.d(TAG, "onAdHidden")
+            UIMessageAppend(mTvShowLog, "onAdHidden")
         }
 
         override fun onAdClicked(ad: MaxAd) {
             Log.d(TAG, "onAdClicked")
+            UIMessageAppend(mTvShowLog, "onAdClicked")
         }
 
         override fun onAdDisplayFailed(ad: MaxAd, error: MaxError) {
-            Log.d(TAG, "onAdDisplayFailed:" + error.code + ";" + error.message)
+            val msg = "errorCode=" + error.code + ";errorMsg=" + error.message
+            Log.d(TAG, "onAdDisplayFailed:$msg")
+            UIMessageAppend(mTvShowLog, "onAdDisplayFailed:$msg")
         }
+    }
+
+    private fun clearLog() {
+        mTvShowLog?.text = ""
     }
 
 

@@ -20,24 +20,13 @@ android {
         multiDexEnabled true
     }
 
-    signingConfigs {
-        config {
-            keyAlias 'alxsdk'
-            keyPassword 'alxsdk'
-            storeFile file('alxsdk.jks')
-            storePassword 'alxsdk'
-        }
-    }
-
     buildTypes {
         debug{
             minifyEnabled false
-            signingConfig signingConfigs.config
         }
         release {
             minifyEnabled true
             shrinkResources true
-            signingConfig signingConfigs.config
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }

@@ -24,7 +24,7 @@ class TopOnSplashActivity : BaseActivity() {
     private var canJump = false
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_topon_splash)
+        setContentView(R.layout.activity_ad_splash)
         initView()
         loadAd()
     }

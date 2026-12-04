@@ -1,9 +1,13 @@
 package com.alxad.sdk.demo.alx
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
+import android.text.method.ScrollingMovementMethod
 import android.util.Log
+import android.view.View
+import android.widget.TextView
 import android.widget.Toast
 import com.alxad.sdk.demo.AdConfig
 import com.alxad.sdk.demo.BaseActivity
@@ -14,110 +18,146 @@ import com.rixengine.api.AlxAdParam
 import com.rixengine.api.AlxSplashAd
 import com.rixengine.api.AlxSplashAdListener
 
-class SplashVideoActivity : BaseActivity() {
+class SplashVideoActivity : BaseActivity(),View.OnClickListener {
 
     override val TAG = "AlxSplashVideoActivity"
 
-    //[ZH] 开屏广告加载的超时时间5s
-    //[EN] Splash Ad Load Timeout 5s
-    private val AD_TIMEOUT = 5 * 1000
-
-    //[ZH] 控制开屏广告点击跳转
-    //[EN] Control the click-through of in-screen advertisements
-    private var canJump = false
-    private var mSlashAd: AlxSplashAd? = null
-
-    private var mActivity: Activity? = null
+    private var mAdInfo: TextView? = null
+    private var mTvClearLog: TextView? = null
+    private var mTvShowLog: TextView? = null
+    private var mTvShow: TextView? = null
+    private var mSplashAd: AlxSplashAd? = null
+    private var startTime: Long = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_splash)
-        mActivity = this
-        loadAd()
+        setContentView(R.layout.activity_load_and_show)
+        setActionBar()
+        initView()
     }
 
-    private fun loadAd() {
-        initSplashAd()
+    private fun initView() {
+        val tv_load = findViewById<TextView?>(R.id.tv_load)
+        mTvShow = findViewById<TextView?>(R.id.tv_show)
+        mAdInfo = findViewById<View?>(R.id.ad_info) as TextView
+        mTvClearLog = findViewById<View?>(R.id.tv_clear_log) as TextView
+        mTvShowLog = findViewById<View?>(R.id.tv_show_log) as TextView
+        mTvShow!!.setEnabled(false)
+
+        mTvShowLog!!.setMovementMethod(ScrollingMovementMethod.getInstance())
+        mTvClearLog!!.setOnClickListener(this)
+        tv_load.setOnClickListener(this)
+        mTvShow!!.setOnClickListener(this)
+
+        mAdInfo!!.setVisibility(View.VISIBLE)
+        setAdInfo(AdConfig.ALX_SPLASH_VIDEO_AD_ID)
     }
 
-    private fun initSplashAd() {
-        Log.d(TAG, "ad start load")
-        //[ZH] 初始化广告位。仅调用一次。
-        //[EN] Initialize the ad spot. Only call once.
-        val userExtras: MutableMap<String, String> = HashMap()
-        userExtras[AlxAdConstant.KEY.BIDDING_FLOOR] = "1.5"
+    @SuppressLint("NonConstantResourceId")
+    override fun onClick(v: View) {
+        when (v.id) {
+            R.id.tv_load -> loadAd()
+            R.id.tv_show -> showAd()
+            R.id.tv_clear_log -> clearLog()
+        }
+    }
+
+    fun loadAd() {
+        showLogMessage(getString(R.string.loading))
+        startTime = System.currentTimeMillis()
+
+        mSplashAd = AlxSplashAd()
+        val userExtras: MutableMap<String?, String?> = HashMap<String?, String?>()
+        userExtras.put(AlxAdConstant.KEY.BIDDING_FLOOR, "1.5")
         val builder = AlxAdParam.Builder().setUserExtras(userExtras)
-
-        mSlashAd = AlxSplashAd()
-        mSlashAd?.load(
+        mSplashAd!!.load(
             this,
             AdConfig.ALX_SPLASH_VIDEO_AD_ID,
             builder.build(),
             object : AlxSplashAdListener() {
                 override fun onAdLoaded() {
-                    Log.d(TAG, "onAdLoaded: | price：" + mSlashAd?.price)
-                    mSlashAd?.show(mActivity)
+                    Log.i(TAG, "onAdLoaded")
+                    mTvShow!!.setEnabled(true)
+                    showLogMessage("onAdLoaded")
+                    showLogMessage(
+                        getString(
+                            R.string.format_load_success,
+                            (System.currentTimeMillis() - startTime) / 1000
+                        ) + "｜ ecpm:" + mSplashAd!!.getPrice()
+                    )
                 }
 
-                override fun onAdLoadFail(errorCode: Int, errorMsg: String) {
-                    Log.e(TAG, "onAdLoadFail:$errorCode--$errorMsg")
-                    goToMainActivity()
-                }
-
-                override fun onAdShow() {
-                    Log.d(TAG, "onAdShow")
+                override fun onAdLoadFail(errorCode: Int, errorMsg: String?) {
+                    Log.i(TAG, "onAdLoadFail:  " + errorCode + " " + errorMsg)
+                    mTvShow!!.setEnabled(false)
+                    val msg = "errorCode=" + errorCode + ";errorMsg=" + errorMsg
+                    showLogMessage("onAdLoadFail")
+                    showLogMessage(getString(R.string.format_load_failed, msg))
                 }
 
                 override fun onAdClicked() {
-                    Log.d(TAG, "onAdClicked")
-                    canJump = true
+                    Log.i(TAG, "onAdClicked")
+                    showLogMessage("onAdClicked")
+                }
+
+                override fun onAdShow() {
+                    Log.i(TAG, "onAdShow")
+                    showLogMessage("onAdShow")
                 }
 
                 override fun onAdClose() {
-                    Log.d(TAG, "onAdClose")
-                    Toast.makeText(baseContext, "onAdDismissed be called", Toast.LENGTH_SHORT)
-                        .show()
-                    goToMainActivity()
+                    Log.i(TAG, "onAdClose")
+                    showLogMessage("onAdClose")
                 }
 
                 override fun onAdVideoStart() {
-                    Log.d(TAG, "onAdVideoStart")
+                    Log.i(TAG, "onAdVideoStart")
+                    showLogMessage("onAdVideoStart")
                 }
 
                 override fun onAdVideoEnd() {
-                    Log.d(TAG, "onAdVideoEnd")
+                    Log.i(TAG, "onAdVideoEnd")
+                    showLogMessage("onAdVideoEnd")
                 }
 
                 override fun onAdVideoError(errorCode: Int, errorMsg: String?) {
-                    val msg = "errorCode=$errorCode;errorMsg=$errorMsg"
-                    Log.d(TAG, "onAdVideoError:${msg}")
+                    Log.i(
+                        TAG,
+                        "onAdVideoError:  " + errorCode + "," + errorMsg
+                    )
+                    showLogMessage("onAdVideoError:  " + errorCode + "," + errorMsg)
                 }
-            },
-            AD_TIMEOUT
-        )
+            })
     }
 
-    override fun onResume() {
-        super.onResume()
-        if (canJump) {
-            goToMainActivity()
+    private fun showAd() {
+        if (mSplashAd == null || mSplashAd?.isReady == false) {
+            Toast.makeText(this, getString(R.string.show_ad_no_load), Toast.LENGTH_SHORT).show()
+            return
         }
-//        canJump = true;
+        mSplashAd?.show(this)
     }
 
-    override fun onPause() {
-        super.onPause()
-        Log.d(TAG, "onPause")
-//        canJump = false;
+    private fun clearLog() {
+        mTvShowLog?.text = ""
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
-        mSlashAd?.destroy()
+    private fun showLogMessage(msg: String?) {
+        msg?.also {
+            mTvShowLog?.append(msg)
+            mTvShowLog?.append("\r\n")
+        }
     }
 
-    private fun goToMainActivity() {
-        this.startActivity(Intent(this, MainActivity::class.java))
-        finish()
+    private fun setAdInfo(unitId: String?) {
+        unitId?.also {
+            mAdInfo?.setText(
+                getString(
+                    R.string.format_ad_unitid,
+                    getString(R.string.banner_ad),
+                    unitId
+                )
+            )
+        }
     }
 }

@@ -1,6 +1,8 @@
 package com.alxad.sdk.demo.max
 
+import android.annotation.SuppressLint
 import android.os.Bundle
+import android.text.method.ScrollingMovementMethod
 import android.util.Log
 import android.view.View
 import android.widget.FrameLayout
@@ -15,11 +17,13 @@ import com.applovin.mediation.nativeAds.MaxNativeAdLoader
 import com.applovin.mediation.nativeAds.MaxNativeAdView
 import com.applovin.mediation.nativeAds.MaxNativeAdViewBinder
 
+
 class MaxNativeActivity : BaseActivity(), View.OnClickListener {
 
     override val TAG = "MaxNativeActivity"
     private var mBnLoad: View? = null
-    private var mTvTip: TextView? = null
+    private var mTvClearLog: TextView? = null
+    private var mTvShowLog: TextView? = null
     private var mAdContainerView: FrameLayout? = null
     private var mStartTime: Long = 0
     private var mAdLoader: MaxNativeAdLoader? = null
@@ -32,14 +36,18 @@ class MaxNativeActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun initView() {
-        mAdContainerView = findViewById<View>(R.id.ad_container) as FrameLayout
-        mBnLoad = findViewById(R.id.bn_load)
-        mTvTip = findViewById<View>(R.id.tv_tip) as TextView
+        mAdContainerView = findViewById<View?>(R.id.ad_container) as FrameLayout
+        mTvClearLog = findViewById<View?>(R.id.tv_clear_log) as TextView
+        mTvShowLog = findViewById<View?>(R.id.tv_show_log) as TextView
+        mBnLoad = findViewById<View?>(R.id.bn_load)
+
+        mTvShowLog?.setMovementMethod(ScrollingMovementMethod.getInstance())
+        mTvClearLog?.setOnClickListener(this)
         mBnLoad?.setOnClickListener(this)
     }
 
     private fun loadAd() {
-        mTvTip?.setText(R.string.loading)
+        UIMessageAppend(mTvShowLog,getString(R.string.loading))
         mBnLoad?.isEnabled = false
         mStartTime = System.currentTimeMillis()
 
@@ -49,9 +57,11 @@ class MaxNativeActivity : BaseActivity(), View.OnClickListener {
         mAdLoader?.loadAd(createNativeAdView()) //自渲染
     }
 
+    @SuppressLint("NonConstantResourceId")
     override fun onClick(v: View) {
-        if (v.id == R.id.bn_load) {
-            loadAd()
+        when (v.id) {
+            R.id.bn_load -> loadAd()
+            R.id.tv_clear_log -> clearLog()
         }
     }
 
@@ -60,7 +70,8 @@ class MaxNativeActivity : BaseActivity(), View.OnClickListener {
             val revenue = maxAd.revenue * 1000
             val message = " NetworkName:" + maxAd.networkName + "; ecpm:" + revenue
             Log.d(TAG, "onNativeAdLoaded | $message")
-            mTvTip?.text = getString(R.string.load_success) + message
+            UIMessageAppend(mTvShowLog, "onNativeAdLoaded")
+            UIMessageAppend(mTvShowLog, getString(R.string.load_success) + message)
             mBnLoad?.setEnabled(true)
 
             if (mMaxAd != null) {
@@ -75,17 +86,18 @@ class MaxNativeActivity : BaseActivity(), View.OnClickListener {
             }
         }
 
-        override fun onNativeAdLoadFailed(s: String, maxError: MaxError) {
-            Log.d(
-                TAG,
-                "onNativeAdLoadFailed:" + s + ";" + maxError.code + ";" + maxError.message
-            )
-            mBnLoad?.isEnabled = true
-            mTvTip?.text = getString(R.string.format_load_failed, maxError.message);
+        override fun onNativeAdLoadFailed(s: String, error: MaxError) {
+            val msg = "errorCode=" + error.code + ";errorMsg=" + error.message
+            Log.d(TAG, "onNativeAdLoadFailed:$msg")
+            UIMessageAppend(mTvShowLog, "onNativeAdLoadFailed")
+            UIMessageAppend(mTvShowLog, getString(R.string.format_load_failed, msg))
+
+            mBnLoad?.setEnabled(true)
         }
 
         override fun onNativeAdClicked(maxAd: MaxAd) {
             Log.d(TAG, "onNativeAdClicked")
+            UIMessageAppend(mTvShowLog, "onNativeAdClicked")
         }
     }
 
@@ -109,5 +121,9 @@ class MaxNativeActivity : BaseActivity(), View.OnClickListener {
             mAdLoader?.destroy()
         }
         super.onDestroy()
+    }
+
+    private fun clearLog() {
+        mTvShowLog?.text = ""
     }
 }

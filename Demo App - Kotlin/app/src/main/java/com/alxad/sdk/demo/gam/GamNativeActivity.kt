@@ -1,34 +1,36 @@
 package com.alxad.sdk.demo.gam
 
 import android.os.Bundle
+import android.text.method.ScrollingMovementMethod
 import android.util.Log
 import android.view.View
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
-import android.widget.Toast
 import com.alxad.sdk.demo.AdConfig
 import com.alxad.sdk.demo.BaseActivity
 import com.alxad.sdk.demo.R
 import com.bumptech.glide.Glide
-import com.google.android.gms.ads.AdListener
-import com.google.android.gms.ads.AdLoader
-import com.google.android.gms.ads.LoadAdError
-import com.google.android.gms.ads.admanager.AdManagerAdRequest
-import com.google.android.gms.ads.nativead.MediaView
-import com.google.android.gms.ads.nativead.NativeAd
-import com.google.android.gms.ads.nativead.NativeAd.OnNativeAdLoadedListener
-import com.google.android.gms.ads.nativead.NativeAdOptions
-import com.google.android.gms.ads.nativead.NativeAdView
+import com.google.android.libraries.ads.mobile.sdk.common.FullScreenContentError
+import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
+import com.google.android.libraries.ads.mobile.sdk.nativead.MediaView
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAd
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAd.NativeAdType
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdEventCallback
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdLoader
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdLoaderCallback
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdRequest
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdView
 
 class GamNativeActivity : BaseActivity(), View.OnClickListener {
     override val TAG = "GamNativeActivity"
     private var mAdContainerView: FrameLayout? = null
     private var mBnLoad: View? = null
-    private var mTvTip: TextView? = null
+    private var mTvClearLog: TextView? = null
+    private var mTvShowLog: TextView? = null
     private var mStartTime: Long = 0
-    private var mAdLoader: AdLoader? = null
+
     private var mNativeAd: NativeAd? = null
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -38,76 +40,95 @@ class GamNativeActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun initView() {
-        mAdContainerView = findViewById<View>(R.id.ad_container) as FrameLayout
-        mTvTip = findViewById<View>(R.id.tv_tip) as TextView
-        mBnLoad = findViewById(R.id.bn_load)
+        mAdContainerView = findViewById<View?>(R.id.ad_container) as FrameLayout
+        mTvClearLog = findViewById<View?>(R.id.tv_clear_log) as TextView
+        mTvShowLog = findViewById<View?>(R.id.tv_show_log) as TextView
+        mBnLoad = findViewById<View?>(R.id.bn_load)
+
+        mTvShowLog?.setMovementMethod(ScrollingMovementMethod.getInstance())
+        mTvClearLog?.setOnClickListener(this)
         mBnLoad?.setOnClickListener(this)
     }
 
     private fun loadAd() {
-        mTvTip?.setText(R.string.loading)
-        mBnLoad?.isEnabled = false
+        UIMessageAppend(mTvShowLog, getString(R.string.loading))
+        mBnLoad!!.setEnabled(false)
         mStartTime = System.currentTimeMillis()
-        mAdLoader = AdLoader.Builder(this, AdConfig.GAM_NATIVE_ID)
-            .forNativeAd(OnNativeAdLoadedListener { nativeAd ->
-                Log.d(TAG, "onNativeAdLoaded：${getCurrentThreadName()}")
-                if (mAdLoader != null && mAdLoader?.isLoading == true) {
-                    return@OnNativeAdLoadedListener
-                }
-                if (isDestroyed) {
-                    nativeAd.destroy()
-                    return@OnNativeAdLoadedListener
-                }
-                mNativeAd = nativeAd
 
-                val adView = renderNativeAdView(nativeAd)
-                mAdContainerView?.removeAllViews()
-                mAdContainerView?.addView(adView)
-            })
-            .withAdListener(object : AdListener() {
-                override fun onAdFailedToLoad(loadAdError: LoadAdError) {
-                    mBnLoad?.isEnabled = true
-                    mTvTip?.text = getString(R.string.format_load_failed, loadAdError.message)
-                    Log.d(TAG, "onAdFailedToLoad:" + loadAdError.message)
-                    Toast.makeText(baseContext, getString(R.string.load_failed), Toast.LENGTH_SHORT).show()
-                }
+        val adId = getAdId()
+        val nativeAdTypes = ArrayList<NativeAdType>()
+        nativeAdTypes.add(NativeAdType.NATIVE)
+        val adRequest = NativeAdRequest.Builder(adId, nativeAdTypes).build()
+        NativeAdLoader.load(adRequest, object : NativeAdLoaderCallback {
+            override fun onNativeAdLoaded(nativeAd: NativeAd) {
+                Log.d(TAG, "onNativeAdLoaded：current thread:" + getCurrentThreadName())
+                runOnUiThread(Runnable runOnUiThread@{
+                    mBnLoad?.setEnabled(true)
+                    if (isDestroyed) {
+                        nativeAd.destroy()
+                        return@runOnUiThread
+                    }
+                    mNativeAd = nativeAd
+                    UIMessageAppend(mTvShowLog, "onNativeAdLoaded")
 
-                override fun onAdClosed() {
-                    Log.d(TAG, "onAdClosed:" + Thread.currentThread().name)
-                    doCloseAd()
-                }
+                    mNativeAd?.adEventCallback = mAdEventCallback
 
-                override fun onAdOpened() {
-                    Log.d(TAG, "onAdOpened")
-                }
+                    val adView = renderNativeAdView(nativeAd)
+                    mAdContainerView?.removeAllViews()
+                    mAdContainerView?.addView(adView)
+                })
+            }
 
-                override fun onAdLoaded() {
-                    Log.d(TAG, "onAdLoaded")
-                    mBnLoad?.isEnabled = true
-                    mTvTip?.text =getString(R.string.format_load_success, (System.currentTimeMillis() - mStartTime) / 1000)
-                }
-
-                override fun onAdClicked() {
-                    Log.d(TAG, "onAdClicked")
-                }
-
-                override fun onAdImpression() {
-                    Log.d(TAG, "onAdImpression")
-                }
-            })
-            .withNativeAdOptions(NativeAdOptions.Builder().build())
-            .build()
-        mAdLoader?.loadAd(AdManagerAdRequest.Builder().build())
+            override fun onAdFailedToLoad(error: LoadAdError) {
+                val msg = "errorCode=" + error.code + ";errorMsg=" + error.message
+                Log.d(TAG, "onAdFailedToLoad:" + msg)
+                runOnUiThread(Runnable {
+                    mBnLoad?.setEnabled(true)
+                    UIMessageAppend(mTvShowLog, "onAdFailedToLoad")
+                    UIMessageAppend(mTvShowLog, getString(R.string.format_load_failed, msg))
+                })
+            }
+        })
     }
 
+    private val mAdEventCallback: NativeAdEventCallback = object : NativeAdEventCallback {
+        override fun onAdImpression() {
+            Log.d(TAG, "onAdImpression")
+            UIMessageAppend(mTvShowLog, "onAdImpression")
+        }
+
+        override fun onAdClicked() {
+            Log.d(TAG, "onAdClicked")
+            UIMessageAppend(mTvShowLog, "onAdClicked")
+        }
+
+        override fun onAdShowedFullScreenContent() {
+            Log.d(TAG, "onAdShowedFullScreenContent")
+            UIMessageAppend(mTvShowLog, "onAdShowedFullScreenContent")
+        }
+
+        override fun onAdDismissedFullScreenContent() {
+            Log.d(TAG, "onAdDismissedFullScreenContent")
+            UIMessageAppend(mTvShowLog, "onAdDismissedFullScreenContent")
+        }
+
+        override fun onAdFailedToShowFullScreenContent(error: FullScreenContentError) {
+            val msg =
+                "onAdFailedToShowFullScreenContent: errorCode=" + error.code + ";errorMsg=" + error.message
+            Log.d(TAG, msg)
+            UIMessageAppend(mTvShowLog, msg)
+        }
+    }
+
+
     override fun onClick(v: View) {
-        if (v.id == R.id.bn_load) {
-            loadAd()
+        when (v.id) {
+            R.id.tv_load -> loadAd()
+            R.id.tv_clear_log -> clearLog()
         }
     }
 
     private fun doCloseAd() {
-        mTvTip?.text = ""
         mAdContainerView?.removeAllViews()
         mNativeAd?.destroy()
     }
@@ -126,21 +147,20 @@ class GamNativeActivity : BaseActivity(), View.OnClickListener {
         val tvDescription = adView.findViewById<View>(R.id.tv_ad_desc) as TextView
         val bnCallToAction = adView.findViewById<View>(R.id.ad_call_to_action) as Button
         val ivClose = adView.findViewById<View>(R.id.ad_close) as ImageView
-        val ivMainImg = adView.findViewById<View>(R.id.iv_image) as MediaView
-
+        val mediaView = adView.findViewById<View>(R.id.iv_image) as MediaView
         adView.headlineView = tvTitle
         adView.bodyView = tvDescription
         adView.iconView = ivIcon
-        //        adView.setImageView(ivMainImg);
+//        adView.setImageView(ivMainImg);
         adView.callToActionView = bnCallToAction
         adView.advertiserView = tvAdvertiser
-        adView.mediaView = ivMainImg
+//        adView.mediaView = ivMainImg
 
         tvTitle.text = bean.headline
         tvDescription.text = bean.body
         bnCallToAction.text = bean.callToAction
         tvAdvertiser.text = bean.advertiser
-        ivMainImg.mediaContent = bean.mediaContent
+        mediaView.mediaContent = bean.mediaContent
 
 //        List<NativeAd.Image> imageList = bean.getImages();
 //        if (imageList != null && imageList.size() > 0) {
@@ -152,9 +172,17 @@ class GamNativeActivity : BaseActivity(), View.OnClickListener {
         if (bean.icon != null && bean.icon?.uri != null) {
             Glide.with(this).load(bean.icon?.uri).into(ivIcon)
         }
-        adView.setNativeAd(bean) //这句很重要。如果去掉了，点击就没有反应
+        adView.registerNativeAd(bean, mediaView) //这句很重要。如果去掉了，点击就没有反应
         ivClose.setOnClickListener { doCloseAd() }
         return adView
+    }
+
+    private fun clearLog() {
+        mTvShowLog?.text = ""
+    }
+
+    private fun getAdId(): String {
+        return AdConfig.GAM_NATIVE_ID
     }
 
 }

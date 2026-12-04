@@ -3,8 +3,6 @@ package com.admob.custom.adapter;
 import android.content.Context;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
-import android.os.RemoteException;
-import android.text.TextUtils;
 import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
@@ -22,15 +20,12 @@ import com.google.android.gms.ads.nativead.NativeAd;
 import com.rixengine.api.AlxAdParam;
 import com.rixengine.api.AlxAdSDK;
 import com.rixengine.api.AlxImage;
-import com.rixengine.api.AlxSdkInitCallback;
 import com.rixengine.api.nativead.AlxMediaView;
 import com.rixengine.api.nativead.AlxNativeAd;
 import com.rixengine.api.nativead.AlxNativeAdLoadedListener;
 import com.rixengine.api.nativead.AlxNativeAdLoader;
 import com.rixengine.api.nativead.AlxNativeAdView;
 import com.rixengine.api.nativead.AlxNativeEventListener;
-
-import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -42,12 +37,6 @@ import java.util.Map;
 public class AlxNativeAdapter extends AlxBaseAdapter {
     private static final String TAG = "AlxNativeAdapter";
 
-    private String unitid = "";
-    private String appid = "";
-    private String sid = "";
-    private String token = "";
-    private String host = "";
-    private Boolean isDebug = null;
     private MediationAdLoadCallback<NativeAdMapper, MediationNativeAdCallback> mMediationLoadCallback;
     private MediationNativeAdCallback mMediationEventCallback;
 
@@ -55,78 +44,25 @@ public class AlxNativeAdapter extends AlxBaseAdapter {
     private CustomNativeAdMapper nativeAdMapper;
 
     @Override
-    public void loadNativeAdMapper(@NonNull MediationNativeAdConfiguration configuration, @NonNull MediationAdLoadCallback<NativeAdMapper, MediationNativeAdCallback> callback) throws RemoteException {
+    public void loadNativeAdMapper(@NonNull MediationNativeAdConfiguration configuration, @NonNull MediationAdLoadCallback<NativeAdMapper, MediationNativeAdCallback> callback) {
         Log.d(TAG, "alx-admob-adapter-version:" + AlxMetaInf.ADAPTER_VERSION);
         Log.d(TAG, "admob-sdk-version:" + MobileAds.getVersion().toString());
-        Log.d(TAG, "alx-admob-adapter: loadNativeAd " + Thread.currentThread().getName());
+        Log.d(TAG, "alx-admob-adapter: loadNativeAdMapper " + Thread.currentThread().getName());
         mMediationLoadCallback = callback;
-        String parameter = configuration.getServerParameters().getString("parameter");
-        if (!TextUtils.isEmpty(parameter)) {
-            parseServer(parameter);
-        }
-        initSdk(configuration.getContext());
+        parseLoadAd(configuration);
     }
 
-    private void initSdk(final Context context) {
-        if (TextUtils.isEmpty(unitid)) {
-            Log.d(TAG, "alx unitid is empty");
-            loadError(1, "alx unitid is empty.");
-            return;
-        }
-        if (TextUtils.isEmpty(sid)) {
-            Log.d(TAG, "alx sid is empty");
-            loadError(1, "alx sid is empty.");
-            return;
-        }
-        if (TextUtils.isEmpty(appid)) {
-            Log.d(TAG, "alx appid is empty");
-            loadError(1, "alx appid is empty.");
-            return;
-        }
-        if (TextUtils.isEmpty(token)) {
-            Log.d(TAG, "alx token is empty");
-            loadError(1, "alx token is empty");
-            return;
-        }
-        if (TextUtils.isEmpty(host)) {
-            if (TextUtils.isEmpty(AlxMetaInf.ADAPTER_SDK_HOST_URL)) {
-                Log.d(TAG, "alx host is empty");
-                loadError(1, "alx host is empty");
-                return;
-            }
-            host = AlxMetaInf.ADAPTER_SDK_HOST_URL;
-            Log.e(TAG, "host url is null, please check it, now use default host : " + AlxMetaInf.ADAPTER_SDK_HOST_URL);
-        }
-
-        try {
-            Log.i(TAG, "alx host: " + host + " alx token: " + token + " alx appid: " + appid + "alx sid: " + sid);
-            // init
-            if (isDebug != null) {
-                AlxAdSDK.setDebug(isDebug.booleanValue());
-            }
-            AlxAdSDK.init(context, host, token, sid, appid, new AlxSdkInitCallback() {
-                @Override
-                public void onInit(boolean isOk, String msg) {
-                    AlxBaseAdapter.sdkInfo();
-                    loadAds(context, unitid);
-                }
-            });
-//            // set GDPR
-//            AlxAdSDK.setSubjectToGDPR(true);
-//            // set GDPR Consent
-//            AlxAdSDK.setUserConsent("1");
-//            // set COPPA
-//            AlxAdSDK.setBelowConsentAge(true);
-//            // set CCPA
-//            AlxAdSDK.subjectToUSPrivacy("1YYY");
-        } catch (Exception e) {
-            Log.e(TAG, "error:" + e.getMessage());
-            loadError(1, "alx sdk init error");
-        }
+    public void parseSuccess(Context context) {
+        startLoadAd(context);
     }
 
-    private void loadAds(final Context context, String adId) {
-        AlxNativeAdLoader loader = new AlxNativeAdLoader.Builder(context, adId).build();
+    @Override
+    public void parseFail(int errorCode, String errorMsg) {
+        loadError(errorCode,errorMsg);
+    }
+
+    private void startLoadAd(final Context context) {
+        AlxNativeAdLoader loader = new AlxNativeAdLoader.Builder(context, unitid).build();
         loader.loadAd(new AlxAdParam.Builder().build(), new AlxNativeAdLoadedListener() {
             @Override
             public void onAdFailed(int errorCode, String errorMsg) {
@@ -162,32 +98,6 @@ public class AlxNativeAdapter extends AlxBaseAdapter {
 
             }
         });
-    }
-
-    private void parseServer(String s) {
-        if (TextUtils.isEmpty(s)) {
-            Log.d(TAG, "serviceString  is empty ");
-            return;
-        }
-        Log.d(TAG, "serviceString   " + s);
-        try {
-            JSONObject json = new JSONObject(s);
-            host = json.optString("host"); //配置可选
-            appid = json.getString("appid");
-            sid = json.getString("sid");
-            token = json.getString("token");
-            unitid = json.getString("unitid");
-            String debug = json.optString("isdebug");
-            if (debug != null) {
-                if (debug.equalsIgnoreCase("true")) {
-                    isDebug = Boolean.TRUE;
-                } else if (debug.equalsIgnoreCase("false")) {
-                    isDebug = Boolean.FALSE;
-                }
-            }
-        } catch (Exception e) {
-            Log.e(TAG, e.getMessage() + "");
-        }
     }
 
     private class CustomNativeAdMapper extends NativeAdMapper {

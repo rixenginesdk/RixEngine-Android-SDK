@@ -1,6 +1,8 @@
 package com.alxad.sdk.demo.topon
 
+import android.annotation.SuppressLint
 import android.os.Bundle
+import android.text.method.ScrollingMovementMethod
 import android.util.Log
 import android.view.View
 import android.widget.TextView
@@ -8,18 +10,21 @@ import android.widget.Toast
 import com.alxad.sdk.demo.AdConfig
 import com.alxad.sdk.demo.BaseActivity
 import com.alxad.sdk.demo.R
-import com.secmtp.sdk.core.api.AdError
 import com.secmtp.sdk.core.api.ATAdInfo
+import com.secmtp.sdk.core.api.AdError
 import com.secmtp.sdk.interstitial.api.ATInterstitial
 import com.secmtp.sdk.interstitial.api.ATInterstitialListener
+
 
 class TopOnInterstitialActivity : BaseActivity(), View.OnClickListener {
 
     override val TAG = "TopOnInterstitialActivity"
-    private var mTvTip: TextView? = null
+
+    private var mTvClearLog: TextView? = null
+    private var mTvShowLog: TextView? = null
     private var mTvShow: TextView? = null
-    private var mAD: ATInterstitial? = null
     private var startTime: Long = 0
+    private var mAD: ATInterstitial? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -29,28 +34,24 @@ class TopOnInterstitialActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun initView() {
-        val tvLoad = findViewById<TextView>(R.id.tv_load)
-        mTvShow = findViewById(R.id.tv_show)
-        mTvTip = findViewById(R.id.tv_tip)
-        mTvShow?.isEnabled = false
-        tvLoad.setOnClickListener(this)
+        val tv_load = findViewById<TextView?>(R.id.tv_load)
+        mTvShow = findViewById<TextView?>(R.id.tv_show)
+        mTvClearLog = findViewById<View?>(R.id.tv_clear_log) as TextView
+        mTvShowLog = findViewById<View?>(R.id.tv_show_log) as TextView
+        mTvShow?.setEnabled(false)
+
+        mTvShowLog?.setMovementMethod(ScrollingMovementMethod.getInstance())
+        mTvClearLog?.setOnClickListener(this)
+        tv_load?.setOnClickListener(this)
         mTvShow?.setOnClickListener(this)
     }
 
+    @SuppressLint("NonConstantResourceId")
     override fun onClick(v: View) {
-        val id = v.id
-        if (id == R.id.tv_load) {
-            loadAd()
-        } else if (id == R.id.tv_show) {
-            if(mAD == null) {
-                Toast.makeText(this, getString(R.string.show_ad_no_load), Toast.LENGTH_SHORT).show()
-                return
-            }
-            if (mAD?.isAdReady == true) {
-                mAD?.show(this)
-            }else{
-                Toast.makeText(this, "isAdReady()==false", Toast.LENGTH_SHORT).show()
-            }
+        when (v.id) {
+            R.id.tv_load -> loadAd()
+            R.id.tv_show -> showAd()
+            R.id.tv_clear_log -> clearLog()
         }
     }
 
@@ -58,7 +59,7 @@ class TopOnInterstitialActivity : BaseActivity(), View.OnClickListener {
      * 加载广告
      */
     fun loadAd() {
-        mTvTip?.setText(R.string.loading)
+        UIMessageAppend(mTvShowLog, getString(R.string.loading))
         startTime = System.currentTimeMillis()
         mTvShow?.isEnabled = false
 
@@ -66,44 +67,40 @@ class TopOnInterstitialActivity : BaseActivity(), View.OnClickListener {
         mAD?.setAdListener(object : ATInterstitialListener {
             override fun onInterstitialAdLoaded() {
                 Log.i(TAG, "onInterstitialAdLoaded:"+ getCurrentThreadName())
-                Toast.makeText(
-                    baseContext,
-                    getString(R.string.load_success),
-                    Toast.LENGTH_SHORT
-                ).show()
-                mTvTip?.text = getString(
-                    R.string.format_load_success,
-                    (System.currentTimeMillis() - startTime) / 1000
+                UIMessageAppend(mTvShowLog, "onInterstitialAdLoaded")
+                UIMessageAppend(mTvShowLog,
+                    getString(
+                        R.string.format_load_success,
+                        (System.currentTimeMillis() - startTime) / 1000
+                    )
                 )
                 mTvShow?.setEnabled(true)
             }
 
             override fun onInterstitialAdLoadFail(adError: AdError) {
-                Log.e(
-                    TAG,
-                    "onInterstitialAdLoadFail:" + adError.getCode() + ";" + adError.getDesc() + ";" + getCurrentThreadName()
-                )
-                Toast.makeText(
-                    baseContext,
-                    getString(R.string.load_failed),
-                    Toast.LENGTH_SHORT
-                ).show()
-                mTvTip?.setText(R.string.load_failed)
+                val msg = "errorCode=" + adError.getCode() + ";errorMsg=" + adError.getDesc()
+                Log.d(TAG, "onInterstitialAdLoadFail:" + msg)
+                UIMessageAppend(mTvShowLog,"onInterstitialAdLoadFail")
+                UIMessageAppend(mTvShowLog,getString(R.string.format_load_failed, msg))
+
                 mTvShow?.setEnabled(false)
             }
 
             override fun onInterstitialAdClicked(atAdInfo: ATAdInfo?) {
                 Log.i(TAG, "onInterstitialAdClicked:" + getCurrentThreadName())
+                UIMessageAppend(mTvShowLog, "onInterstitialAdClicked")
             }
 
             override fun onInterstitialAdShow(atAdInfo: ATAdInfo?) {
                 Log.i(TAG, "onInterstitialAdShow:" + getCurrentThreadName())
+                UIMessageAppend(mTvShowLog, "onInterstitialAdShow")
             }
 
             override fun onInterstitialAdClose(atAdInfo: ATAdInfo?) {
                 Log.i(TAG, "onInterstitialAdClose:" + getCurrentThreadName())
+                UIMessageAppend(mTvShowLog, "onInterstitialAdClose")
+
                 mTvShow?.setEnabled(false)
-                mTvTip?.text = ""
             }
 
             override fun onInterstitialAdVideoStart(atAdInfo: ATAdInfo?) {
@@ -111,20 +108,40 @@ class TopOnInterstitialActivity : BaseActivity(), View.OnClickListener {
                     TAG,
                     "onInterstitialAdVideoStart:" + getCurrentThreadName()
                 )
+                UIMessageAppend(mTvShowLog, "onInterstitialAdVideoStart")
             }
 
             override fun onInterstitialAdVideoEnd(atAdInfo: ATAdInfo?) {
                 Log.i(TAG, "onInterstitialAdVideoEnd:" + getCurrentThreadName())
+                UIMessageAppend(mTvShowLog, "onInterstitialAdVideoEnd")
             }
 
             override fun onInterstitialAdVideoError(adError: AdError) {
+                val msg = "errorCode=" + adError.getCode() + ";errorMsg=" + adError.getDesc()
                 Log.i(
                     TAG,
-                    "onInterstitialAdVideoError:" + adError.getCode() + ";" + adError.getDesc() + ";" + getCurrentThreadName()
+                    "onInterstitialAdVideoError:" + msg + ";" + getCurrentThreadName()
                 )
+                UIMessageAppend(mTvShowLog,"onInterstitialAdVideoError:" + msg)
             }
         })
         mAD?.load()
+    }
+
+    private fun showAd() {
+        if (mAD == null) {
+            Toast.makeText(this, getString(R.string.show_ad_no_load), Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (mAD?.isAdReady == true) {
+            mAD?.show(this)
+        } else {
+            Toast.makeText(this, "isAdReady()==false", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun clearLog() {
+        mTvShowLog?.text = ""
     }
 
 }

@@ -1,7 +1,9 @@
 package com.alxad.sdk.demo.tradplus
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Bundle
+import android.text.method.ScrollingMovementMethod
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
@@ -23,10 +25,10 @@ import com.tradplus.ads.open.nativead.TPNativeAdRender
 class TradPlusNativeActivity : BaseActivity(), View.OnClickListener {
 
     override val TAG = "TradPlusNativeActivity"
-    private var mAdContainerView: ViewGroup? = null
-
+    private var mAdContainerView: FrameLayout? = null
     private var mBnLoad: View? = null
-    private var mTvTip: TextView? = null
+    private var mTvClearLog: TextView? = null
+    private var mTvShowLog: TextView? = null
     private var mStartTime: Long = 0
     private var mAdObj: TPNative? = null
 
@@ -38,16 +40,21 @@ class TradPlusNativeActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun initView() {
-        mAdContainerView = findViewById<View>(R.id.ad_container) as FrameLayout
-        mBnLoad = findViewById(R.id.bn_load)
-        mTvTip = findViewById<View>(R.id.tv_tip) as TextView
+        mAdContainerView = findViewById<View?>(R.id.ad_container) as FrameLayout
+        mTvClearLog = findViewById<View?>(R.id.tv_clear_log) as TextView
+        mTvShowLog = findViewById<View?>(R.id.tv_show_log) as TextView
+        mBnLoad = findViewById<View?>(R.id.bn_load)
+
+        mTvShowLog?.setMovementMethod(ScrollingMovementMethod.getInstance())
+        mTvClearLog?.setOnClickListener(this)
         mBnLoad?.setOnClickListener(this)
     }
 
+    @SuppressLint("NonConstantResourceId")
     override fun onClick(v: View) {
-        val id = v.id
-        if (id == R.id.bn_load) {
-            loadAd()
+        when (v.id) {
+            R.id.bn_load -> loadAd()
+            R.id.tv_clear_log -> clearLog()
         }
     }
 
@@ -55,7 +62,7 @@ class TradPlusNativeActivity : BaseActivity(), View.OnClickListener {
      * 加载广告
      */
     fun loadAd() {
-        mTvTip?.setText(R.string.loading)
+        UIMessageAppend(mTvShowLog,getString(R.string.loading))
         mBnLoad?.isEnabled = false
         mStartTime = System.currentTimeMillis()
 
@@ -65,9 +72,12 @@ class TradPlusNativeActivity : BaseActivity(), View.OnClickListener {
                 Log.i(TAG, "onAdLoaded: ${getCurrentThreadName()}")
                 Toast.makeText(baseContext, getString(R.string.load_success), Toast.LENGTH_SHORT).show()
                 mBnLoad?.isEnabled = true
-                mTvTip?.text = getString(
-                    R.string.format_load_success,
-                    (System.currentTimeMillis() - mStartTime) / 1000
+                UIMessageAppend(mTvShowLog, "onAdLoaded")
+                UIMessageAppend(mTvShowLog,
+                    getString(
+                        R.string.format_load_success,
+                        (System.currentTimeMillis() - mStartTime) / 1000
+                    )
                 )
 
                 //以下两种方式任选其一都可以
@@ -76,32 +86,40 @@ class TradPlusNativeActivity : BaseActivity(), View.OnClickListener {
             }
 
             override fun onAdLoadFailed(tpAdError: TPAdError) {
+                val msg =
+                    "errorCode=" + tpAdError.errorCode + ";errorMsg=" + tpAdError.errorMsg
                 Log.i(
                     TAG,
-                    "onAdLoadFailed： " + tpAdError.errorCode + " " + tpAdError.errorMsg + ";" + getCurrentThreadName()
+                    "onAdLoadFailed：" + msg + ";" + getCurrentThreadName()
                 )
-                Toast.makeText(baseContext, getString(R.string.load_failed), Toast.LENGTH_SHORT).show()
-                mTvTip?.setText(R.string.load_failed)
-                mBnLoad?.isEnabled = true
+                mBnLoad?.setEnabled(true)
+                UIMessageAppend(mTvShowLog, "onAdLoadFailed")
+                UIMessageAppend(mTvShowLog, getString(R.string.format_load_failed, msg))
             }
 
             override fun onAdShowFailed(tpAdError: TPAdError, tpAdInfo: TPAdInfo) {
+                val msg =
+                    "errorCode=" + tpAdError.errorCode + ";errorMsg=" + tpAdError.errorMsg
                 Log.i(
                     TAG,
-                    "onAdShowFailed： " + tpAdError.errorCode + " " + tpAdError.errorMsg + ";" + getCurrentThreadName()
+                    "onAdShowFailed：" + msg + ";" + getCurrentThreadName()
                 )
+                UIMessageAppend(mTvShowLog, "onAdShowFailed：$msg")
             }
 
             override fun onAdClicked(tpAdInfo: TPAdInfo) {
                 Log.i(TAG, "onAdClicked:${getCurrentThreadName()}")
+                UIMessageAppend(mTvShowLog, "onAdClicked")
             }
 
             override fun onAdImpression(tpAdInfo: TPAdInfo) {
                 Log.i(TAG, "onAdImpression:${getCurrentThreadName()}")
+                UIMessageAppend(mTvShowLog, "onAdImpression")
             }
 
             override fun onAdClosed(tpAdInfo: TPAdInfo) {
                 Log.i(TAG, "onAdClosed:${getCurrentThreadName()}")
+                UIMessageAppend(mTvShowLog, "onAdClosed")
             }
         })
         mAdObj?.loadAd()
@@ -138,6 +156,10 @@ class TradPlusNativeActivity : BaseActivity(), View.OnClickListener {
 //            setAdChoiceView(adChoice,true);
             return view
         }
+    }
+
+    private fun clearLog() {
+        mTvShowLog?.text = ""
     }
 
 }

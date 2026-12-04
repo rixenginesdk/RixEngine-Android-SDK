@@ -62,7 +62,7 @@ class MainActivity : BaseListViewActivity() {
         return list
     }
 
-    private fun addBottomLayout(deviceInfo: AlxDeviceInfo) {
+    private fun addBottomLayout(deviceInfo:AlxDeviceInfo) {
         val convertView = LayoutInflater.from(this).inflate(R.layout.layout_bottom_content, null)
         val tvContent = convertView.findViewById<View?>(R.id.bottom_tv_content) as TextView
         val sb = StringBuilder()

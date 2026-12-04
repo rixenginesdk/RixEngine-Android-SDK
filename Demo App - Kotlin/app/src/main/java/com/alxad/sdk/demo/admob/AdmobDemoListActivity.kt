@@ -2,9 +2,14 @@ package com.alxad.sdk.demo.admob
 
 import android.os.Bundle
 import android.util.Log
+import com.alxad.sdk.demo.AdConfig
 import com.alxad.sdk.demo.BaseListViewActivity
 import com.alxad.sdk.demo.R
-import com.google.android.gms.ads.MobileAds
+import com.google.android.libraries.ads.mobile.sdk.MobileAds
+import com.google.android.libraries.ads.mobile.sdk.initialization.AdapterStatus
+import com.google.android.libraries.ads.mobile.sdk.initialization.InitializationConfig
+import com.google.android.libraries.ads.mobile.sdk.initialization.InitializationStatus
+import com.google.android.libraries.ads.mobile.sdk.initialization.OnAdapterInitializationCompleteListener
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -40,12 +45,19 @@ class AdmobDemoListActivity : BaseListViewActivity() {
         Log.d(TAG, "Admob SDK start initialize")
 
         CoroutineScope(Dispatchers.IO).launch {
-            MobileAds.initialize(applicationContext) { status ->
-                val map = status.adapterStatusMap
-                for (entry in map.entries) {
-                    Log.d(TAG, entry.key + "=" + entry.value?.description)
-                }
-            }
+            MobileAds.initialize(
+                getApplicationContext(),
+                InitializationConfig.Builder(AdConfig.ADMOB_APP_ID).build(),
+                object : OnAdapterInitializationCompleteListener {
+                    override fun onAdapterInitializationComplete(status: InitializationStatus) {
+                        val map: MutableMap<String, AdapterStatus> = status.adapterStatusMap as MutableMap<String, AdapterStatus>
+                        for (entry in map.entries) {
+                            val adapterStatus = entry.value
+                            val desc = if (adapterStatus != null) adapterStatus.description else ""
+                            Log.d(TAG, entry.key + "=" + desc)
+                        }
+                    }
+                })
         }
 
     }

@@ -1,7 +1,9 @@
 package com.alxad.sdk.demo.topon
 
+import android.annotation.SuppressLint
 import android.os.Bundle
 import android.text.TextUtils
+import android.text.method.ScrollingMovementMethod
 import android.util.Log
 import android.view.View
 import android.view.ViewGroup
@@ -14,9 +16,8 @@ import com.alxad.sdk.demo.AdConfig
 import com.alxad.sdk.demo.BaseActivity
 import com.alxad.sdk.demo.R
 import com.bumptech.glide.Glide
-import com.secmtp.sdk.core.api.AdError
 import com.secmtp.sdk.core.api.ATAdInfo
-import com.secmtp.sdk.nativead.api.NativeAd
+import com.secmtp.sdk.core.api.AdError
 import com.secmtp.sdk.nativead.api.ATNative
 import com.secmtp.sdk.nativead.api.ATNativeAdView
 import com.secmtp.sdk.nativead.api.ATNativeDislikeListener
@@ -25,12 +26,15 @@ import com.secmtp.sdk.nativead.api.ATNativeImageView
 import com.secmtp.sdk.nativead.api.ATNativeNetworkListener
 import com.secmtp.sdk.nativead.api.ATNativePrepareExInfo
 import com.secmtp.sdk.nativead.api.ATNativePrepareInfo
+import com.secmtp.sdk.nativead.api.NativeAd
 
 
 class TopOnNativeActivity : BaseActivity(), View.OnClickListener {
     override val TAG = "TopOnNativeActivity"
-    private var mTvLoad: TextView? = null
-    private var mTvTip: TextView? = null
+    private var mBnLoad: View? = null
+    private var mTvClearLog: TextView? = null
+    private var mTvShowLog: TextView? = null
+
     private var mStartTime: Long = 0
     private var mATNative: ATNative? = null
     private var mNativeAd: NativeAd? = null
@@ -43,43 +47,53 @@ class TopOnNativeActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun initView() {
-        mTvLoad = findViewById<View>(R.id.tv_load) as TextView
-        mTvTip = findViewById<View>(R.id.tv_tip) as TextView
-        mATNativeAdView = findViewById<View>(R.id.ad_container) as ATNativeAdView
-        mTvLoad?.setOnClickListener(this)
+        mATNativeAdView = findViewById<View?>(R.id.ad_container) as ATNativeAdView?
+        mTvClearLog = findViewById<View?>(R.id.tv_clear_log) as TextView
+        mTvShowLog = findViewById<View?>(R.id.tv_show_log) as TextView
+        mBnLoad = findViewById<View?>(R.id.bn_load)
+
+        mTvShowLog?.setMovementMethod(ScrollingMovementMethod.getInstance())
+        mTvClearLog?.setOnClickListener(this)
+        mBnLoad?.setOnClickListener(this)
     }
 
+    @SuppressLint("NonConstantResourceId")
     override fun onClick(v: View) {
-        if (v.id == R.id.tv_load) {
-            loadNativeAd()
+        when (v.id) {
+            R.id.bn_load -> loadAd()
+            R.id.tv_clear_log -> clearLog()
         }
     }
 
-    private fun loadNativeAd() {
-        mTvTip?.setText(R.string.loading)
-        mTvLoad?.isEnabled = false
+    private fun loadAd() {
+        UIMessageAppend(mTvShowLog,getString(R.string.loading))
+        mBnLoad?.isEnabled = false
         mStartTime = System.currentTimeMillis()
 
         mATNative = ATNative(this, AdConfig.TOPON_NATIVE_ID, object : ATNativeNetworkListener {
             override fun onNativeAdLoaded() {
                 Log.i(TAG, "onNativeAdLoaded：" + getCurrentThreadName())
-                mTvLoad?.setEnabled(true)
-                mTvTip?.text = getString(
-                    R.string.format_load_success,
-                    (System.currentTimeMillis() - mStartTime) / 1000
+                mBnLoad!!.setEnabled(true)
+                UIMessageAppend(mTvShowLog, "onNativeAdLoaded")
+                UIMessageAppend(mTvShowLog,
+                    getString(
+                        R.string.format_load_success,
+                        (System.currentTimeMillis() - mStartTime) / 1000
+                    )
                 )
                 showNativeAd()
             }
 
             override fun onNativeAdLoadFail(adError: AdError) {
                 Log.e(TAG, "onNativeAdLoadFail:" + adError.fullErrorInfo)
-                mTvLoad?.setEnabled(true)
-                mTvTip?.text = getString(R.string.format_load_failed, adError.fullErrorInfo)
+                mBnLoad?.setEnabled(true)
+                UIMessageAppend(mTvShowLog, "onNativeAdLoadFail")
+                UIMessageAppend(mTvShowLog, getString(R.string.format_load_failed, adError.getFullErrorInfo()))
             }
         })
 
         val mAdViewWidth = getResources().displayMetrics.widthPixels
-        val mAdViewHeight = dip2px(340f)
+        val mAdViewHeight = mAdViewWidth * 3 / 4
         val localMap: MutableMap<String?, Any?> = HashMap<String?, Any?>()
         localMap["imageWidth"] = mAdViewWidth
         localMap["imageHeight"] = mAdViewHeight
@@ -108,30 +122,37 @@ class TopOnNativeActivity : BaseActivity(), View.OnClickListener {
                 b: Boolean
             ) {
                 Log.i(TAG, "onDeeplinkCallback")
+                UIMessageAppend(mTvShowLog, "onDeeplinkCallback")
             }
 
             override fun onAdActRewardSuccess(p0: ATAdInfo?) {
                 Log.i(TAG, "onAdActRewardSuccess")
+                UIMessageAppend(mTvShowLog, "onAdActRewardSuccess")
             }
 
             override fun onAdActReward(p0: ATAdInfo?, p1: Int) {
                 Log.i(TAG, "onAdActReward")
+                UIMessageAppend(mTvShowLog, "onAdActReward")
             }
 
             override fun onAdImpressed(atNativeAdView: ATNativeAdView?, atAdInfo: ATAdInfo?) {
                 Log.i(TAG, "onAdImpressed")
+                UIMessageAppend(mTvShowLog, "onAdImpressed")
             }
 
             override fun onAdClicked(atNativeAdView: ATNativeAdView?, atAdInfo: ATAdInfo?) {
                 Log.i(TAG, "onAdClicked")
+                UIMessageAppend(mTvShowLog, "onAdClicked")
             }
 
             override fun onAdVideoStart(atNativeAdView: ATNativeAdView?) {
                 Log.i(TAG, "onAdVideoStart")
+                UIMessageAppend(mTvShowLog, "onAdVideoStart")
             }
 
             override fun onAdVideoEnd(atNativeAdView: ATNativeAdView?) {
                 Log.i(TAG, "onAdVideoEnd")
+                UIMessageAppend(mTvShowLog, "onAdVideoEnd")
             }
 
             override fun onAdVideoProgress(atNativeAdView: ATNativeAdView?, i: Int) {
@@ -142,6 +163,7 @@ class TopOnNativeActivity : BaseActivity(), View.OnClickListener {
         mNativeAd?.setDislikeCallbackListener(object : ATNativeDislikeListener() {
             override fun onAdCloseButtonClick(view: ATNativeAdView?, entity: ATAdInfo?) {
                 Log.i(TAG, "native ad onAdCloseButtonClick")
+                UIMessageAppend(mTvShowLog, "onAdCloseButtonClick")
                 //在这里开发者可实现广告View的移除操作
                 mATNativeAdView?.removeAllViews()
                 mNativeAd?.destory()
@@ -312,5 +334,9 @@ class TopOnNativeActivity : BaseActivity(), View.OnClickListener {
     fun dip2px(dipValue: Float): Int {
         val scale = this.resources.displayMetrics.density
         return (dipValue * scale + 0.5f).toInt()
+    }
+
+    private fun clearLog() {
+        mTvShowLog?.text = ""
     }
 }

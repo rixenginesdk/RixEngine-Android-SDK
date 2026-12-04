@@ -9,10 +9,10 @@
     <string name="banner_ad">banner广告</string>
     <string name="reward_ad">激励广告</string>
     <string name="interstitial_ad">插屏广告</string>
-    <string name="interstitial_video_ad">插屏-视频广告</string>
-    <string name="interstitial_banner_ad">插屏-banner广告</string>
     <string name="native_ad">原生广告</string>
     <string name="splash_ad">开屏广告</string>
+    <string name="interstitial_video_ad">插屏-视频广告</string>
+    <string name="interstitial_banner_ad">插屏-banner广告</string>
     <string name="splash_video_ad">开屏-视频广告</string>
     <string name="splash_banner_ad">开屏-banner广告</string>
 
@@ -25,6 +25,7 @@
     <string name="load_success">广告加载成功</string>
     <string name="load_failed">广告加载失败</string>
     <string name="show_ad_no_load">请先加载广告</string>
+    <string name="show_ad_no_available">广告不可用</string>
     <string name="format_load_failed">加载失败: %s</string>
     <string name="format_load_success">广告加载成功--耗时%d秒</string>
 
@@ -38,10 +39,14 @@
     <string name="other_platform_demo">聚合广告平台 Demo</string>
     <string name="alx_sdk_demo">Rix广告 Demo</string>
     <string name="clear_log">清空日志</string>
+    <string name="format_ad_unitid">%s位ID: %s</string>
     <string name="copy_config_info">复制配置信息</string>
     <string name="clear_local_cache">清除本地缓存</string>
     <string name="settings">设置</string>
     <string name="cache_cleared">缓存已清除</string>
     <string name="clear_cache_confirm">确定要清除所有本地缓存吗？</string>
+    <string name="qr_code">扫二维码</string>
+
+
 
 </resources>

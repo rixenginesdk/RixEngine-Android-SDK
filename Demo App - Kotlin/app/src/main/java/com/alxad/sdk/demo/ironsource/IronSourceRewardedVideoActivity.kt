@@ -1,10 +1,11 @@
 package com.alxad.sdk.demo.ironsource
 
+import android.annotation.SuppressLint
 import android.os.Bundle
+import android.text.method.ScrollingMovementMethod
 import android.util.Log
 import android.view.View
 import android.widget.TextView
-import android.widget.Toast
 import com.alxad.sdk.demo.AdConfig
 import com.alxad.sdk.demo.BaseActivity
 import com.alxad.sdk.demo.R
@@ -15,9 +16,10 @@ import com.unity3d.mediation.rewarded.LevelPlayRewardedAd
 import com.unity3d.mediation.rewarded.LevelPlayRewardedAdListener
 
 class IronSourceRewardedVideoActivity : BaseActivity(), View.OnClickListener {
-    override val TAG = "IronSourceRewardedVideo"
+    override val TAG = "IronSourceRewardedVideoActivity"
 
-    private var mTvTip: TextView? = null
+    private var mTvClearLog: TextView? = null
+    private var mTvShowLog: TextView? = null
     private var mTvShow: TextView? = null
     private var startTime: Long = 0
 
@@ -30,26 +32,30 @@ class IronSourceRewardedVideoActivity : BaseActivity(), View.OnClickListener {
         initView()
     }
 
-    fun initView() {
-        val tvLoad = findViewById<TextView>(R.id.tv_load)
-        mTvShow = findViewById(R.id.tv_show)
-        mTvTip = findViewById(R.id.tv_tip)
-        mTvShow?.isEnabled = false
-        tvLoad.setOnClickListener(this)
+    private fun initView() {
+        val tv_load = findViewById<TextView?>(R.id.tv_load)
+        mTvShow = findViewById<TextView?>(R.id.tv_show)
+        mTvClearLog = findViewById<View?>(R.id.tv_clear_log) as TextView
+        mTvShowLog = findViewById<View?>(R.id.tv_show_log) as TextView
+        mTvShow?.setEnabled(false)
+
+        mTvShowLog?.setMovementMethod(ScrollingMovementMethod.getInstance())
+        mTvClearLog?.setOnClickListener(this)
+        tv_load?.setOnClickListener(this)
         mTvShow?.setOnClickListener(this)
     }
 
+    @SuppressLint("NonConstantResourceId")
     override fun onClick(v: View) {
-        val id = v.id
-        if (id == R.id.tv_load) {
-            bnLoad()
-        } else if (id == R.id.tv_show) {
-            bnShow()
+        when (v.id) {
+            R.id.tv_load -> bnLoad()
+            R.id.tv_show -> bnShow()
+            R.id.tv_clear_log -> clearLog()
         }
     }
 
     private fun bnLoad() {
-        mTvTip?.setText(R.string.loading)
+        UIMessageAppend(mTvShowLog, getString(R.string.loading))
         startTime = System.currentTimeMillis()
         mTvShow?.isEnabled = false
 
@@ -57,51 +63,55 @@ class IronSourceRewardedVideoActivity : BaseActivity(), View.OnClickListener {
         mAd?.setListener(object : LevelPlayRewardedAdListener {
             override fun onAdLoaded(adInfo: LevelPlayAdInfo) {
                 Log.d(TAG, "onAdLoaded")
-                Toast.makeText(baseContext, getString(R.string.load_success), Toast.LENGTH_SHORT)
-                    .show()
-                mTvTip?.text = getString(
-                    R.string.format_load_success,
-                    (System.currentTimeMillis() - startTime) / 1000
+                UIMessageAppend(mTvShowLog, "onAdLoaded")
+                UIMessageAppend(mTvShowLog,
+                    getString(
+                        R.string.format_load_success,
+                        (System.currentTimeMillis() - startTime) / 1000
+                    )
                 )
                 mTvShow?.setEnabled(true)
             }
 
             override fun onAdLoadFailed(error: LevelPlayAdError) {
-                Log.d(TAG, "onAdLoadFailed: " + error.errorCode + ";" + error.errorMessage)
-                Toast.makeText(
-                    baseContext,
-                    getString(R.string.load_failed),
-                    Toast.LENGTH_SHORT
-                ).show()
-                mTvTip?.text = getString(
-                    R.string.format_load_failed,
-                    error.errorMessage
-                )
+                val msg =
+                    "errorCode=" + error.errorCode + ":errorMsg=" + error.errorMessage
+                Log.d(TAG, "onAdLoadFailed: " + msg)
+                UIMessageAppend(mTvShowLog,"onAdLoadFailed")
+                UIMessageAppend(mTvShowLog,getString(R.string.format_load_failed, msg))
                 mTvShow?.setEnabled(false)
             }
 
             override fun onAdInfoChanged(adInfo: LevelPlayAdInfo) {
                 Log.d(TAG, "onAdInfoChanged")
+                UIMessageAppend(mTvShowLog, "onAdInfoChanged")
             }
 
             override fun onAdDisplayed(adInfo: LevelPlayAdInfo) {
                 Log.d(TAG, "onAdDisplayed")
+                UIMessageAppend(mTvShowLog, "onAdDisplayed")
             }
 
             override fun onAdDisplayFailed(error: LevelPlayAdError, adInfo: LevelPlayAdInfo) {
-                Log.d(TAG, "onAdDisplayFailed: " + error.errorCode + ";" + error.errorMessage)
+                val msg =
+                    "errorCode=" + error.getErrorCode() + ":errorMsg=" + error.getErrorMessage()
+                Log.d(TAG, "onAdDisplayFailed:" + msg)
+                UIMessageAppend(mTvShowLog,"onAdDisplayFailed:" + msg)
             }
 
             override fun onAdClicked(adInfo: LevelPlayAdInfo) {
                 Log.d(TAG, "onAdClicked")
+                UIMessageAppend(mTvShowLog, "onAdClicked")
             }
 
             override fun onAdClosed(adInfo: LevelPlayAdInfo) {
                 Log.d(TAG, "onAdClosed")
+                UIMessageAppend(mTvShowLog, "onAdClosed")
             }
 
             override fun onAdRewarded(reward: LevelPlayReward, adInfo: LevelPlayAdInfo) {
                 Log.d(TAG, "onAdRewarded")
+                UIMessageAppend(mTvShowLog, "onAdRewarded")
             }
 
         })
@@ -112,6 +122,10 @@ class IronSourceRewardedVideoActivity : BaseActivity(), View.OnClickListener {
         if (mAd?.isAdReady == true) {
             mAd?.showAd(this)
         }
+    }
+
+    private fun clearLog() {
+        mTvShowLog?.text = ""
     }
 
 }

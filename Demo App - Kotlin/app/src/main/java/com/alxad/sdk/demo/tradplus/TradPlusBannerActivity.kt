@@ -1,12 +1,13 @@
 package com.alxad.sdk.demo.tradplus
 
+import android.annotation.SuppressLint
 import android.os.Bundle
+import android.text.method.ScrollingMovementMethod
 import android.util.Log
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.TextView
-import android.widget.Toast
 import com.alxad.sdk.demo.AdConfig
 import com.alxad.sdk.demo.BaseActivity
 import com.alxad.sdk.demo.R
@@ -21,7 +22,8 @@ class TradPlusBannerActivity : BaseActivity(), View.OnClickListener {
 
     private var mAdContainerView: FrameLayout? = null
     private var mBnLoad: View? = null
-    private var mTvTip: TextView? = null
+    private var mTvClearLog: TextView? = null
+    private var mTvShowLog: TextView? = null
     private var bannerView: TPBanner? = null
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -31,20 +33,26 @@ class TradPlusBannerActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun initView() {
-        mAdContainerView = findViewById(R.id.ad_container) as? FrameLayout
-        mTvTip = findViewById(R.id.tv_tip);
-        mBnLoad = findViewById(R.id.bn_load);
-        mBnLoad?.setOnClickListener(this);
+        mAdContainerView = findViewById<View?>(R.id.ad_container) as FrameLayout
+        mTvClearLog = findViewById<View?>(R.id.tv_clear_log) as TextView
+        mTvShowLog = findViewById<View?>(R.id.tv_show_log) as TextView
+        mBnLoad = findViewById<View?>(R.id.bn_load)
+
+        mTvShowLog?.setMovementMethod(ScrollingMovementMethod.getInstance())
+        mTvClearLog?.setOnClickListener(this)
+        mBnLoad?.setOnClickListener(this)
     }
 
+    @SuppressLint("NonConstantResourceId")
     override fun onClick(v: View) {
-        if (v.id == R.id.bn_load) {
-            loadAd()
+        when (v.id) {
+            R.id.bn_load -> loadAd()
+            R.id.tv_clear_log -> clearLog()
         }
     }
 
     private fun loadAd() {
-        mTvTip?.setText(R.string.loading)
+        showLogMessage(getString(R.string.loading))
         mBnLoad?.setEnabled(false)
 
         bannerView = TPBanner(this)
@@ -52,7 +60,8 @@ class TradPlusBannerActivity : BaseActivity(), View.OnClickListener {
             override fun onAdLoaded(tpAdInfo: TPAdInfo) {
                 Log.d(TAG, "onAdLoaded:${getCurrentThreadName()}")
                 mBnLoad?.isEnabled = true
-                mTvTip?.text = ""
+                showLogMessage("onAdLoaded")
+                showLogMessage(getString(R.string.load_success))
                 showAd()
             }
 
@@ -60,27 +69,25 @@ class TradPlusBannerActivity : BaseActivity(), View.OnClickListener {
                 val msg = tpAdError.errorCode.toString() + ":" + tpAdError.errorMsg
                 Log.d(TAG, "onAdLoadFailed:" + msg)
                 mBnLoad?.setEnabled(true)
-                mTvTip?.text = getString(R.string.format_load_failed, msg)
-                Toast.makeText(
-                    baseContext,
-                    getString(R.string.load_failed),
-                    Toast.LENGTH_SHORT
-                ).show()
+                showLogMessage("onAdLoadFailed")
+                showLogMessage(getString(R.string.format_load_failed, msg))
             }
 
             override fun onAdClicked(tpAdInfo: TPAdInfo) {
                 Log.d(TAG, "onAdClicked:${getCurrentThreadName()}")
+                showLogMessage("onAdClicked")
             }
 
             override fun onAdImpression(tpAdInfo: TPAdInfo) {
                 Log.d(TAG, "onAdImpression:${getCurrentThreadName()}")
+                showLogMessage("onAdImpression")
             }
 
             override fun onAdShowFailed(tpAdError: TPAdError, tpAdInfo: TPAdInfo) {
-                Log.d(
-                    TAG,
-                    "onAdShowFailed:" + tpAdError.errorCode + "-" + tpAdError.errorMsg + getCurrentThreadName()
-                )
+                val msg =
+                    "errorCode=" + tpAdError.errorCode + ";errorMsg=" + tpAdError.errorMsg
+                Log.d(TAG, "onAdShowFailed:" + msg + getCurrentThreadName())
+                showLogMessage("onAdShowFailed:$msg")
             }
 
             override fun onAdClosed(tpAdInfo: TPAdInfo) {
@@ -110,5 +117,16 @@ class TradPlusBannerActivity : BaseActivity(), View.OnClickListener {
     override fun onDestroy() {
         super.onDestroy()
         bannerView?.onDestroy()
+    }
+
+    private fun clearLog() {
+        mTvShowLog?.text = ""
+    }
+
+    private fun showLogMessage(msg: String?) {
+        msg?.also {
+            mTvShowLog?.append(msg)
+            mTvShowLog?.append("\r\n")
+        }
     }
 }
