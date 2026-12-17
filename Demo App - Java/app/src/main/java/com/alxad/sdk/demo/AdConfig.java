@@ -16,7 +16,7 @@ public class AdConfig {
 
 
     // Alx demo config info
-    public static String ALX_HOST = "https://demo.use.svr.rixengine.com/rtb";
+    public static String ALX_HOST = "https://demo.svr.rixengine.com/rtb";
     public static String ALX_SID = "36057";
     public static String ALX_APP_ID = "102512";
     public static String ALX_TOKEN = "c976563eb2f1f134222d2730294e552d";

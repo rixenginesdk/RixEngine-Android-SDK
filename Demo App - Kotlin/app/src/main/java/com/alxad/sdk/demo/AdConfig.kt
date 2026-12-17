@@ -3,7 +3,7 @@ package com.alxad.sdk.demo
 object AdConfig {
 
     // Alx demo config info
-    const val ALX_HOST = "https://demo.use.svr.rixengine.com/rtb"
+    const val ALX_HOST = "https://demo.svr.rixengine.com/rtb"
     const val ALX_SID = "36057"
     const val ALX_APP_ID = "102512"
     const val ALX_TOKEN = "c976563eb2f1f134222d2730294e552d"
