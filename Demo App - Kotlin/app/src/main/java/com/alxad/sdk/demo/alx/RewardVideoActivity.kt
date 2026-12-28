@@ -80,6 +80,8 @@ class RewardVideoActivity : BaseActivity(), View.OnClickListener {
                     mTvShow?.isEnabled = true
                     showLogMessage("onRewardedVideoAdLoaded");
                     showLogMessage(getString(R.string.format_load_success, (System.currentTimeMillis() - startTime) / 1000) + "｜ ecpm:" + mVideoAD?.price)
+
+                    biddingWin(mVideoAD)
                 }
 
                 override fun onRewardedVideoAdFailed(
@@ -97,6 +99,8 @@ class RewardVideoActivity : BaseActivity(), View.OnClickListener {
                 override fun onRewardedVideoAdPlayStart(var1: AlxRewardVideoAD) {
                     Log.i(TAG, "onRewardedVideoAdPlayStart")
                     showLogMessage("onRewardedVideoAdPlayStart")
+
+                    biddingImpression(mVideoAD)
                 }
 
                 override fun onRewardedVideoAdPlayEnd(var1: AlxRewardVideoAD) {

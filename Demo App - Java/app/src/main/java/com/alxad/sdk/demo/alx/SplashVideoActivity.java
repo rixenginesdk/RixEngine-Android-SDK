@@ -85,6 +85,8 @@ public class SplashVideoActivity extends BaseActivity implements View.OnClickLis
                 mTvShow.setEnabled(true);
                 showLogMessage("onAdLoaded");
                 showLogMessage(getString(R.string.format_load_success, (System.currentTimeMillis() - startTime) / 1000) + "｜ ecpm:" + mSplashAd.getPrice());
+
+                biddingWin(mSplashAd);
             }
 
             @Override
@@ -106,6 +108,8 @@ public class SplashVideoActivity extends BaseActivity implements View.OnClickLis
             public void onAdShow() {
                 Log.i(TAG, "onAdShow");
                 showLogMessage("onAdShow");
+
+                biddingImpression(mSplashAd);
             }
 
             @Override

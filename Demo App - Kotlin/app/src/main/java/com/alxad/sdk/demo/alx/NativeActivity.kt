@@ -101,6 +101,7 @@ class NativeActivity : BaseActivity(), View.OnClickListener {
                 showLogMessage("onAdLoaded");
                 showLogMessage(getString(R.string.format_load_success, (System.currentTimeMillis() - startTime) / 1000) + "｜ ecpm:" + mNativeAd?.price)
 
+                biddingWin(mNativeAd)
             }
         })
     }
@@ -125,6 +126,8 @@ class NativeActivity : BaseActivity(), View.OnClickListener {
                 override fun onAdImpression() {
                     Log.i(TAG, "onAdImpression")
                     showLogMessage("onAdImpression")
+
+                    biddingImpression(mNativeAd)
                 }
 
                 override fun onAdClosed() {

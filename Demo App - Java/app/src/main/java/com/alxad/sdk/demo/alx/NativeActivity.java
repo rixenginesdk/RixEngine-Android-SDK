@@ -119,6 +119,8 @@ public class NativeActivity extends BaseActivity implements View.OnClickListener
                 showLogMessage("onAdLoaded");
                 showLogMessage(getString(R.string.format_load_success, (System.currentTimeMillis() - startTime) / 1000) + "｜ ecpm:" + mNativeAd.getPrice());
 
+                biddingWin(mNativeAd);
+
 //                showNativeAd();
             }
         });
@@ -146,6 +148,8 @@ public class NativeActivity extends BaseActivity implements View.OnClickListener
                 public void onAdImpression() {
                     Log.i(TAG, "onAdImpression");
                     showLogMessage("onAdImpression");
+
+                    biddingImpression(mNativeAd);
                 }
 
                 @Override

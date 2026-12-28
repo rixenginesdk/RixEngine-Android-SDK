@@ -5,6 +5,8 @@ import android.os.Looper
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
+import com.rixengine.api.AlxAdConstant
+import com.rixengine.api.AlxAdInterface
 
 open class BaseActivity : AppCompatActivity() {
 
@@ -36,33 +38,54 @@ open class BaseActivity : AppCompatActivity() {
 
     fun UIMessageAppend(textView: TextView?, msg: String?) {
         if (Looper.getMainLooper() == Looper.myLooper()) {
-            textView!!.append(msg)
-            textView.append("\r\n")
+            textView?.append(msg)
+            textView?.append("\r\n")
         } else {
             runOnUiThread(Runnable runOnUiThread@{
-                if (isFinishing() || isDestroyed()) {
+                if (isFinishing || isDestroyed) {
                     return@runOnUiThread
                 }
-                if (textView != null) {
-                    textView.append(msg)
-                    textView.append("\r\n")
-                }
+                textView?.append(msg)
+                textView?.append("\r\n")
             })
         }
     }
 
     fun UIMessageUpdate(textView: TextView?, msg: String?) {
         if (Looper.getMainLooper() == Looper.myLooper()) {
-            textView!!.append(msg)
+            textView?.append(msg)
         } else {
             runOnUiThread(Runnable runOnUiThread@{
-                if (isFinishing() || isDestroyed()) {
+                if (isFinishing || isDestroyed) {
                     return@runOnUiThread
                 }
-                if (textView != null) {
-                    textView.setText(msg)
-                }
+                textView?.text = msg
             })
+        }
+    }
+
+    /**
+     * bidding win
+     * @param adObj ad object
+     */
+    protected fun biddingWin(adObj: AlxAdInterface?) {
+        adObj?.let {
+            val map: MutableMap<String?, Any?> = HashMap<String?, Any?>()
+            map[AlxAdConstant.KEY.BIDDING_WIN_PRICE] = it.price
+            it.reportBiddingWin(map)
+        }
+    }
+
+
+    /**
+     * bidding impression
+     * @param adObj ad object
+     */
+    protected fun biddingImpression(adObj: AlxAdInterface?) {
+        adObj?.let {
+            val map: MutableMap<String?, Any?> = HashMap<String?, Any?>()
+            map[AlxAdConstant.KEY.BIDDING_WIN_PRICE] = it.price
+            it.reportBiddingImpression(map)
         }
     }
 

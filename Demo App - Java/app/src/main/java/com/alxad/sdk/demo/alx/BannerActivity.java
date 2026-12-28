@@ -102,6 +102,8 @@ public class BannerActivity extends BaseActivity implements View.OnClickListener
                 mBnLoad.setEnabled(true);
                 showLogMessage("onAdLoaded");
                 showLogMessage(getString(R.string.format_load_success, (System.currentTimeMillis() - startTime) / 1000) + "｜ ecpm:" + mAlxBannerView2.getPrice());
+
+                biddingWin(mAlxBannerView2);
             }
 
             @Override
@@ -124,6 +126,8 @@ public class BannerActivity extends BaseActivity implements View.OnClickListener
             public void onAdShow() {
                 Log.d(TAG, "onAdShow");
                 showLogMessage("onAdShow");
+
+                biddingImpression(mAlxBannerView2);
             }
 
             @Override
@@ -151,6 +155,8 @@ public class BannerActivity extends BaseActivity implements View.OnClickListener
                 Log.d(TAG, "onAdLoaded:  | ecpm：" + mAlxBannerView.getPrice());
                 showLogMessage("onAdLoaded");
                 showLogMessage(getString(R.string.format_load_success, (System.currentTimeMillis() - startTime) / 1000) + "｜ ecpm:" + mAlxBannerView.getPrice());
+
+                biddingWin(mAlxBannerView);
             }
 
             @Override
@@ -171,6 +177,8 @@ public class BannerActivity extends BaseActivity implements View.OnClickListener
             public void onAdShow() {
                 Log.d(TAG, "onAdShow");
                 showLogMessage("onAdShow");
+
+                biddingImpression(mAlxBannerView);
             }
 
             @Override

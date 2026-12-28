@@ -92,6 +92,8 @@ class BannerActivity : BaseActivity(), View.OnClickListener {
                         (System.currentTimeMillis() - startTime) / 1000
                     ) + "｜ ecpm:" + mAlxBannerView2?.price
                 )
+
+                biddingWin(mAlxBannerView2)
             }
 
             override fun onAdError(errorCode: Int, errorMsg: String) {
@@ -111,6 +113,8 @@ class BannerActivity : BaseActivity(), View.OnClickListener {
             override fun onAdShow() {
                 Log.d(TAG, "onAdShow")
                 showLogMessage("onAdShow")
+
+                biddingImpression(mAlxBannerView2)
             }
 
             override fun onAdClose() {
@@ -140,6 +144,8 @@ class BannerActivity : BaseActivity(), View.OnClickListener {
                         (System.currentTimeMillis() - startTime) / 1000
                     ) + "｜ ecpm:" + mAlxBannerView?.price
                 )
+
+                biddingWin(mAlxBannerView)
             }
 
             override fun onAdError(errorCode: Int, errorMsg: String) {
@@ -157,6 +163,8 @@ class BannerActivity : BaseActivity(), View.OnClickListener {
             override fun onAdShow() {
                 Log.d(TAG, "onAdShow")
                 showLogMessage("onAdShow")
+
+                biddingImpression(mAlxBannerView)
             }
 
             override fun onAdClose() {

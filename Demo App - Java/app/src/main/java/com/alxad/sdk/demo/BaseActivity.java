@@ -8,6 +8,12 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.rixengine.api.AlxAdConstant;
+import com.rixengine.api.AlxAdInterface;
+
+import java.util.HashMap;
+import java.util.Map;
+
 public class BaseActivity extends AppCompatActivity {
 
     public final String TAG = BaseActivity.class.getSimpleName();
@@ -67,6 +73,33 @@ public class BaseActivity extends AppCompatActivity {
                 }
             });
         }
+    }
+
+    /**
+     * bidding win
+     * @param adObj ad object
+     */
+    protected void biddingWin(AlxAdInterface adObj) {
+        if (adObj == null) {
+            return;
+        }
+        Map<String, Object> map = new HashMap<>();
+        map.put(AlxAdConstant.KEY.BIDDING_WIN_PRICE, adObj.getPrice());
+        adObj.reportBiddingWin(map);
+    }
+
+
+    /**
+     * bidding impression
+     * @param adObj ad object
+     */
+    protected void biddingImpression(AlxAdInterface adObj) {
+        if (adObj == null) {
+            return;
+        }
+        Map<String, Object> map = new HashMap<>();
+        map.put(AlxAdConstant.KEY.BIDDING_WIN_PRICE, adObj.getPrice());
+        adObj.reportBiddingImpression(map);
     }
 
 }

@@ -85,6 +85,8 @@ public class RewardVideoActivity extends BaseActivity implements View.OnClickLis
                 mTvShow.setEnabled(true);
                 showLogMessage("onRewardedVideoAdLoaded");
                 showLogMessage(getString(R.string.format_load_success, (System.currentTimeMillis() - startTime) / 1000) + "｜ ecpm:" + mVideoAD.getPrice());
+
+                biddingWin(mVideoAD);
             }
 
             @Override
@@ -100,6 +102,8 @@ public class RewardVideoActivity extends BaseActivity implements View.OnClickLis
             public void onRewardedVideoAdPlayStart(AlxRewardVideoAD var1) {
                 Log.i(TAG, "onRewardedVideoAdPlayStart");
                 showLogMessage("onRewardedVideoAdPlayStart");
+
+                biddingImpression(mVideoAD);
             }
 
             @Override

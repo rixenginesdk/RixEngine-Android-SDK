@@ -85,6 +85,8 @@ class InterstitialBannerActivity : BaseActivity(), View.OnClickListener {
                             (System.currentTimeMillis() - startTime) / 1000
                         ) + "｜ ecpm:" + mInterstitialAD?.price
                     )
+
+                    biddingWin(mInterstitialAD)
                 }
 
                 override fun onInterstitialAdLoadFail(errorCode: Int, errorMsg: String) {
@@ -103,6 +105,8 @@ class InterstitialBannerActivity : BaseActivity(), View.OnClickListener {
                 override fun onInterstitialAdShow() {
                     Log.i(TAG, "onInterstitialAdShow")
                     showLogMessage("onInterstitialAdShow")
+
+                    biddingImpression(mInterstitialAD)
                 }
 
                 override fun onInterstitialAdClose() {

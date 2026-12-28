@@ -85,6 +85,8 @@ public class InterstitialBannerActivity extends BaseActivity implements View.OnC
                 mTvShow.setEnabled(true);
                 showLogMessage("onInterstitialAdLoaded");
                 showLogMessage(getString(R.string.format_load_success, (System.currentTimeMillis() - startTime) / 1000) + "｜ ecpm:" + mInterstitialAD.getPrice());
+
+                biddingWin(mInterstitialAD);
             }
 
             @Override
@@ -106,6 +108,8 @@ public class InterstitialBannerActivity extends BaseActivity implements View.OnC
             public void onInterstitialAdShow() {
                 Log.i(TAG, "onInterstitialAdShow");
                 showLogMessage("onInterstitialAdShow");
+
+                biddingImpression(mInterstitialAD);
             }
 
             @Override

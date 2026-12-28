@@ -28,7 +28,7 @@ public class SplashActivity extends BaseActivity {
     //[ZH] 控制开屏广告点击跳转
     //[EN] Control the click-through of in-screen advertisements
     private boolean canJump = false;
-    private AlxSplashAd mSlashAd;
+    private AlxSplashAd mSplashAd;
     private Activity mActivity;
 
     @Override
@@ -50,13 +50,15 @@ public class SplashActivity extends BaseActivity {
         userExtras.put(AlxAdConstant.KEY.BIDDING_FLOOR, "1.5");
         AlxAdParam.Builder builder = new AlxAdParam.Builder().setUserExtras(userExtras);
 
-        mSlashAd = new AlxSplashAd();
+        mSplashAd = new AlxSplashAd();
         Log.d(TAG, "ad start load");
-        mSlashAd.load(this, AdConfig.ALX_SPLASH_BANNER_AD_ID, builder.build(), new AlxSplashAdListener() {
+        mSplashAd.load(this, AdConfig.ALX_SPLASH_BANNER_AD_ID, builder.build(), new AlxSplashAdListener() {
             @Override
             public void onAdLoaded() {
-                Log.d(TAG, "onAdLoaded: | price：" + mSlashAd.getPrice());
-                mSlashAd.show(mActivity);
+                Log.d(TAG, "onAdLoaded: | price：" + mSplashAd.getPrice());
+                mSplashAd.show(mActivity);
+
+                biddingWin(mSplashAd);
             }
 
             @Override
@@ -70,6 +72,8 @@ public class SplashActivity extends BaseActivity {
             public void onAdShow() {
                 Log.d(TAG, "onAdShow");
 //                mIvWelcome.setVisibility(View.GONE);
+
+                biddingImpression(mSplashAd);
             }
 
             @Override
@@ -122,8 +126,8 @@ public class SplashActivity extends BaseActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        if (mSlashAd != null) {
-            mSlashAd.destroy();
+        if (mSplashAd != null) {
+            mSplashAd.destroy();
         }
     }
 

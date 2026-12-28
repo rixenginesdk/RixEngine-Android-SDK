@@ -25,7 +25,7 @@ class SplashActivity : BaseActivity() {
     //[ZH] 控制开屏广告点击跳转
     //[EN] Control the click-through of in-screen advertisements
     private var canJump = false
-    private var mSlashAd: AlxSplashAd? = null
+    private var mSplashAd: AlxSplashAd? = null
 
     private var mActivity: Activity? = null
 
@@ -48,15 +48,17 @@ class SplashActivity : BaseActivity() {
         userExtras[AlxAdConstant.KEY.BIDDING_FLOOR] = "1.5"
         val builder = AlxAdParam.Builder().setUserExtras(userExtras)
 
-        mSlashAd = AlxSplashAd()
-        mSlashAd?.load(
+        mSplashAd = AlxSplashAd()
+        mSplashAd?.load(
             this,
             AdConfig.ALX_SPLASH_BANNER_AD_ID,
             builder.build(),
             object : AlxSplashAdListener() {
                 override fun onAdLoaded() {
-                    Log.d(TAG, "onAdLoaded: | price：" + mSlashAd?.price)
-                    mSlashAd?.show(mActivity)
+                    Log.d(TAG, "onAdLoaded: | price：" + mSplashAd?.price)
+                    mSplashAd?.show(mActivity)
+
+                    biddingWin(mSplashAd)
                 }
 
                 override fun onAdLoadFail(errorCode: Int, errorMsg: String) {
@@ -66,6 +68,8 @@ class SplashActivity : BaseActivity() {
 
                 override fun onAdShow() {
                     Log.d(TAG, "onAdShow")
+
+                    biddingImpression(mSplashAd)
                 }
 
                 override fun onAdClicked() {
@@ -113,7 +117,7 @@ class SplashActivity : BaseActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-        mSlashAd?.destroy()
+        mSplashAd?.destroy()
     }
 
     private fun goToMainActivity() {

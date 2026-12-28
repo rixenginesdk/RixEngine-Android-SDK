@@ -85,6 +85,8 @@ class SplashVideoActivity : BaseActivity(),View.OnClickListener {
                             (System.currentTimeMillis() - startTime) / 1000
                         ) + "｜ ecpm:" + mSplashAd!!.getPrice()
                     )
+
+                    biddingWin(mSplashAd)
                 }
 
                 override fun onAdLoadFail(errorCode: Int, errorMsg: String?) {
@@ -103,6 +105,8 @@ class SplashVideoActivity : BaseActivity(),View.OnClickListener {
                 override fun onAdShow() {
                     Log.i(TAG, "onAdShow")
                     showLogMessage("onAdShow")
+
+                    biddingImpression(mSplashAd)
                 }
 
                 override fun onAdClose() {
