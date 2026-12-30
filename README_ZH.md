@@ -6,7 +6,7 @@
 [![Android](https://img.shields.io/badge/Android-4.1%2B-3DDC84?logo=android&logoColor=white)](https://developer.android.com)
 [![License](https://img.shields.io/badge/License-Apache%202.0-4C6FFF)](LICENSE)
 
-> **v4.4.0 稳定版** · 更稳定、更快速、更全面的变现引擎
+> **v4.5.0 稳定版** · 更稳定、更快速、更全面的变现引擎
 
 **欢迎使用 RixEngine Android SDK** —— 助您充分释放应用内变现潜力的门户。
 
@@ -19,7 +19,7 @@
 
 ## ✨ 版本亮点
 
-v4.4.0 以「稳定」为底座、以「速度」为抓手、以「收益」为目标，带来一次全面升级。
+v4.5.0 以「稳定」为底座、以「速度」为抓手、以「收益」为目标，带来一次全面升级。
 
 ### 🛡️ 更稳定
 
@@ -72,7 +72,7 @@ v4.4.0 以「稳定」为底座、以「速度」为抓手、以「收益」为�
 ```groovy
 dependencies {
     // RixEngine Android SDK（必需）
-    implementation 'io.github.rixenginesdk:rixengine:4.4.0'
+    implementation 'io.github.rixenginesdk:rixengine:4.5.0'
 }
 ```
 
@@ -81,7 +81,7 @@ dependencies {
 ```kotlin
 dependencies {
     // RixEngine Android SDK（必需）
-    implementation("io.github.rixenginesdk:rixengine:4.4.0")
+    implementation("io.github.rixenginesdk:rixengine:4.5.0")
 }
 ```
 

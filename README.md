@@ -6,7 +6,7 @@ English | [中文](README_ZH.md)
 [![Android](https://img.shields.io/badge/Android-4.1%2B-3DDC84?logo=android&logoColor=white)](https://developer.android.com)
 [![License](https://img.shields.io/badge/License-Apache%202.0-4C6FFF)](LICENSE)
 
-> **v4.4.0 Stable** · A more stable, faster, and more capable monetization engine
+> **v4.5.0 Stable** · A more stable, faster, and more capable monetization engine
 
 **Welcome to the RixEngine Android SDK** — your gateway to unlocking the full potential of in-app monetization.
 
@@ -17,9 +17,9 @@ This `RixEngine-Android-SDK` repository contains:
 
 ---
 
-## ✨ What's New in v4.4.0
+## ✨ What's New in v4.5.0
 
-v4.4.0 is a comprehensive upgrade built on stability, driven by speed, and aimed at revenue.
+v4.5.0 is a comprehensive upgrade built on stability, driven by speed, and aimed at revenue.
 
 ### 🛡️ More Stable
 
@@ -72,7 +72,7 @@ To integrate the RixEngine Android SDK, simply check the requirements and add th
 ```groovy
 dependencies {
     // RixEngine Android SDK (required)
-    implementation 'io.github.rixenginesdk:rixengine:4.4.0'
+    implementation 'io.github.rixenginesdk:rixengine:4.5.0'
 }
 ```
 
@@ -81,7 +81,7 @@ dependencies {
 ```kotlin
 dependencies {
     // RixEngine Android SDK (required)
-    implementation("io.github.rixenginesdk:rixengine:4.4.0")
+    implementation("io.github.rixenginesdk:rixengine:4.5.0")
 }
 ```
 
